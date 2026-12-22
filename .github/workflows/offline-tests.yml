@@ -1,0 +1,30 @@
+name: Offline Tests & Efficiency Dry-Run
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  offline-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ windows-latest, ubuntu-latest ]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run offline unit & protocol tests
+        run: node --test bench/efficiency.test.mjs bench/rounds.test.mjs runtime/integration.test.mjs
+
+      - name: Run offline synthetic efficiency benchmark (mock dry-run)
+        run: node bench/efficiency.mjs --format json > /dev/null
+        shell: bash
