@@ -1,13 +1,13 @@
 # my-ego Efficiency Benchmark (`efficiency.mjs`)
 
-Reusable, offline-first Node 24 benchmark harness for measuring browser-agent task **cost and quality** across browser/runtime variants (for example, legacy `ego-browser` vs. new `my-ego`), completely independent of blind tests, personal logins, or developer machine paths.
+Reusable, offline-first Node 22+ benchmark harness for measuring browser-agent task **cost and quality** across browser/runtime variants (for example, legacy `ego-browser` vs. Testa / `my-ego`), completely independent of blind tests, personal logins, or developer machine paths.
 
 ## Goals
 
 - **100% deterministic local synthetic fixtures**: self-contained loopback HTTP server on ephemeral port `0` (`127.0.0.1`), zero external network requests, zero personal accounts/profiles.
 - **Zero accidental browser launches**: external runners are **OFF by default**. Running `node bench/efficiency.mjs` with no runner flags executes a built-in loopback-only mock dry-run comparing full-snapshot vs. compact-diff behavior.
 - **Honest separation of metrics**: **payload tokens** (wire/snapshot/response token footprint) are always kept distinct from **real model cost** (explicit pricing applied to runner-reported LLM usage).
-- **Zero third-party dependencies**: uses Node 24 built-in APIs only (`node:http`, `node:child_process`, `node:crypto`, `node:fs`, `node:perf_hooks`, `node:test`). Optional local Python `tiktoken` is detected safely with automatic offline fallback.
+- **Zero third-party dependencies**: uses Node 22+ built-in APIs only (`node:http`, `node:child_process`, `node:crypto`, `node:fs`, `node:perf_hooks`, `node:test`). Optional local Python `tiktoken` is detected safely with automatic offline fallback.
 
 ## Quick Start
 
@@ -221,7 +221,7 @@ Responds on `stdout` with either pure JSON matching the TaskTrace shape above, o
   - `succeeded`: `statusOk && answer.exactMatch && actions.allMatched && !secretLeaked`.
 - **Latency & Tail Latency (`summarizeLatency`)**
   - Reports `count`, `minMs`, `p50Ms`, `p95Ms`, `p99Ms`, `maxMs`, `meanMs`, `totalMs` for `taskWall`, `step`, `snapshot`, and `action`.
-  - Uses nearest-rank percentile: `sorted[min(n - 1, max(0, ceil(p * n) - 1))]` (consistent with `run-ego-baseline.mjs` and `run-my-ego-bench.mjs`).
+  - Uses nearest-rank percentile: `sorted[min(n - 1, max(0, ceil(p * n) - 1))]`.
 - **Repeated Reads & Diff Ratio**
   - `snapshotCount`: total `snapshot` / `snapshotDiff` steps.
   - `repeatedReadCount`: `snapshotCount - uniqueSnapshotHashes` (SHA-256 of trimmed snapshot text).

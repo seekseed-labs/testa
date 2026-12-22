@@ -23,9 +23,8 @@
   - Hard fail on secret/credential files or secret key patterns in allowlisted
     directories, missing required files, upstream pin/license mismatches, or
     developer machine path/username/hostname leaks in generated metadata.
-  - Excludes `.git`, `out`, `dist`, `node_modules`, `notes` (incl. `notes/phase7`),
-    `bench/results`, caches, binaries, logs, `scripts/babe-sync-release.mjs`,
-    and unlisted scripts.
+  - Excludes `.git`, `out`, `dist`, `node_modules`, `notes`,
+    caches, binaries, logs, and unlisted local helper scripts.
   - Supports `-Check` (read-only validation, zero writes) and `-VerifyArchive`
     (validates an existing ZIP archive against containment, hygiene, manifest,
     and per-entry SHA256 hashes).
@@ -202,7 +201,6 @@ $ForbiddenBinaryExtensions = [System.Collections.Generic.HashSet[string]]::new(
 
 $ForbiddenScriptNames = [System.Collections.Generic.HashSet[string]]::new(
   [string[]]@(
-    "babe-sync-release.mjs",
     "ab-ego-vs-myego.mjs",
     "doctor.ps1",
     "env.ps1",
@@ -465,7 +463,7 @@ function Assert-NoDevPathLeaks {
   if ($Text -match '\\\\[A-Za-z0-9_.-]+\\[A-Za-z0-9_.-]+') {
     throw "UNC path leaked in $Label."
   }
-  if ($Text -match '(?i)(babe-sync-release|lan-babeyana|notes[\\/]+phase7)') {
+  if ($Text -match '(?i)(notes[\\/]+private|local-sync-private)') {
     throw "Forbidden internal reference leaked in $Label."
   }
   foreach ($tok in (Get-DeveloperIdentityTokens)) {

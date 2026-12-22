@@ -119,8 +119,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-native.ps1 `
 
 | `-Config` | 对应 GN 配置 | 默认输出目录 | 关键参数摘要 |
 | --- | --- | --- | --- |
-| `perf` | `configs/args.perf-win32gb.gn` | `out\perf` | `is_component_build = true`、`is_debug = false`、`dcheck_always_on = false`、`symbol_level = 0`、`concurrent_links = 1`、`use_lld = true`、`proprietary_codecs = true`、`ffmpeg_branding = "Chrome"` |
-| `release` | `configs/args.release-win64gb.gn` | `out\ego-release` | `is_component_build = false`、`is_official_build = true`、`symbol_level = 0`、`use_thin_lto = true`、`chrome_pgo_phase = 0`、`proprietary_codecs = true`、`ffmpeg_branding = "Chrome"`、`enable_widevine = true`。不包含 CDM 二进制。 |
+| `perf` | `configs/args.perf-win32gb.gn` | `out\perf` | `is_component_build = true`、`is_debug = false`、`dcheck_always_on = false`、`symbol_level = 0`、`concurrent_links = 1`、`use_lld = true`（公开默认配置已注释 `proprietary_codecs` 与 `ffmpeg_branding`，按需本地开启） |
+| `release` | `configs/args.release-win64gb.gn` | `out\ego-release` | `is_component_build = false`、`is_official_build = true`、`symbol_level = 0`、`use_thin_lto = true`、`chrome_pgo_phase = 0`（公开默认配置已注释 `proprietary_codecs` / `ffmpeg_branding` / `enable_widevine`；不包含 CDM 二进制） |
 
 > 另提供开发调试配置 `configs/args.dev-win32gb.gn`（`is_component_build = true`、`dcheck_always_on = true`、`concurrent_links = 1`、`symbol_level = 0`），适用于 32GB 内存主机带 DCHECK 开发。
 
@@ -247,4 +247,4 @@ node --test runtime/phase7-reproduce.test.mjs runtime/phase7-source.test.mjs run
 
 - `scripts/build-cpp-smoke.ps1`：无硬编码路径。支持 `-VcvarsPath`（显式指定 `vcvars64.bat` / `vcvarsall.bat`）、`-VsInstallDir`、`-VsWhereExe` 与 `-Check`，未传参时按 `VSINSTALLDIR` / `VCINSTALLDIR` 环境变量及 `vswhere.exe` 自动探测。
 - `scripts/export-chromium-patches.ps1`：无硬编码路径。按 `-ChromiumSrc` > `MY_EGO_CHROMIUM_SRC` > `<repo-grandparent>/chromium/src` 顺序解析 Chromium 源码目录，支持 `-PatchesDir`。仅接受 4 个既定补丁分组（含 Blink `ax_object.cc`），遇到未识别改动路径时直接拒绝且不改动既有补丁；导出时先写入临时目录并完成 `git apply --reverse --check` 校验后，才替换旧的编号补丁文件。
-- `scripts/env.ps1`、`scripts/doctor.ps1`：仍为面向本地开发环境的遗留辅助脚本，新环境请优先使用 `scripts/build-native.ps1` 与 `scripts/export-source.ps1`。
+- 公开构建与打包脚本统一使用 `scripts/build-native.ps1`、`scripts/export-source.ps1` 与 `scripts/package-portable.ps1`。

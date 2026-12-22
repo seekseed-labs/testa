@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import crypto from "node:crypto";
+import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { test } from "node:test";
@@ -26,10 +27,15 @@ import {
   PROTOCOL_VERSION,
 } from "./protocol.mjs";
 
-const SDK_DIST_PATH = path.resolve(
-  import.meta.dirname,
-  "../../ego-lite/package/ego-browser/dist/out/index.js",
-);
+const SDK_DIST_PATH = process.env.MY_EGO_SDK_PATH
+  ? path.resolve(process.env.MY_EGO_SDK_PATH)
+  : path.resolve(
+      import.meta.dirname,
+      "../../ego-lite/package/ego-browser/dist/out/index.js",
+    );
+const HAS_UPSTREAM_SDK = fs.existsSync(SDK_DIST_PATH);
+const SKIP_NO_SDK = !HAS_UPSTREAM_SDK && "requires sibling citrolabs/ego-lite SDK build or MY_EGO_SDK_PATH";
+const SKIP_NON_WIN = process.platform !== "win32" && "Windows-only test";
 
 function makePipeEndpoint(tag = "test") {
   const rand = crypto.randomBytes(4).toString("hex");
@@ -194,7 +200,10 @@ test("ego-shim: enforces native TypeError(EGO_INVALID_ARGUMENT) and snapshot rej
   }
 });
 
-test("integration: real ego-browser dist/out/index.js runs end-to-end over Named Pipe", async () => {
+test(
+  "integration: real ego-browser dist/out/index.js runs end-to-end over Named Pipe",
+  { skip: !HAS_UPSTREAM_SDK && "requires sibling citrolabs/ego-lite SDK build or MY_EGO_SDK_PATH" },
+  async () => {
   const fsp = await import("node:fs/promises");
   const os = await import("node:os");
   const stateDir = await fsp.mkdtemp(path.join(os.tmpdir(), "my-ego-int-state-"));
@@ -278,7 +287,10 @@ test("integration: real ego-browser dist/out/index.js runs end-to-end over Named
   }
 });
 
-test("cli: runtime/cli.mjs executes -e automation script over Named Pipe", async () => {
+test(
+  "cli: runtime/cli.mjs executes -e automation script over Named Pipe",
+  { skip: SKIP_NO_SDK },
+  async () => {
   const endpoint = makePipeEndpoint("cli");
   const server = await startMockBrowserServer(endpoint);
   const cliPath = path.resolve(import.meta.dirname, "cli.mjs");
@@ -359,7 +371,10 @@ test("ego-shim: useTaskSpace clears stale selection when Host rejects selectTask
   }
 });
 
-test("SDK ledgers follow the my-ego profile unless the owner explicitly selects a state directory", async () => {
+test(
+  "SDK ledgers follow the my-ego profile unless the owner explicitly selects a state directory",
+  { skip: SKIP_NO_SDK },
+  async () => {
   const fsp = await import("node:fs/promises");
   const os = await import("node:os");
   const dir = await fsp.mkdtemp(path.join(os.tmpdir(), "my-ego-sdk-dir-"));
@@ -405,7 +420,10 @@ test("SDK ledgers follow the my-ego profile unless the owner explicitly selects 
   }
 });
 
-test("daemon-worker: resets TaskSpace selection between rounds & exposes imeType / getActionReceipt", async () => {
+test(
+  "daemon-worker: resets TaskSpace selection between rounds & exposes imeType / getActionReceipt",
+  { skip: SKIP_NO_SDK },
+  async () => {
   const browserEndpoint = makePipeEndpoint("worker-m1m2-b");
   const runnerEndpoint = makePipeEndpoint("worker-m1m2-r");
   const server = await startMockBrowserServer(browserEndpoint);
@@ -450,7 +468,10 @@ test("daemon-worker: resets TaskSpace selection between rounds & exposes imeType
   }
 });
 
-test("launch-my-ego: --list-browser-profiles CLI and synthetic syncFrom + attach option work cleanly", async () => {
+test(
+  "launch-my-ego: --list-browser-profiles CLI and synthetic syncFrom + attach option work cleanly",
+  { skip: SKIP_NO_SDK },
+  async () => {
   const fsp = await import("node:fs/promises");
   const os = await import("node:os");
   const launcherPath = path.resolve(import.meta.dirname, "launch-my-ego.mjs");
@@ -601,7 +622,10 @@ async function callRunnerPipe(runnerPipe, req) {
   }
 }
 
-test("daemon: enforces 4 MiB UTF-8 output cap cleanly and fires round timeout on stalled execution", async () => {
+test(
+  "daemon: enforces 4 MiB UTF-8 output cap cleanly and fires round timeout on stalled execution",
+  { skip: SKIP_NO_SDK },
+  async () => {
   const browserEndpoint = makePipeEndpoint("daemon-cap-b");
   const runnerEndpoint = makePipeEndpoint("daemon-cap-r");
   const server = await startMockBrowserServer(browserEndpoint);
@@ -753,7 +777,10 @@ test("onboard: discovers synthetic profile, syncs safely, creates shortcuts/shim
   }
 });
 
-test("export-chromium-patches.ps1: exports clean numbered patches excluding ego_native/ and passes VerifyReverseCheck", async () => {
+test(
+  "export-chromium-patches.ps1: exports clean numbered patches excluding ego_native/ and passes VerifyReverseCheck",
+  { skip: SKIP_NON_WIN },
+  async () => {
   const fsp = await import("node:fs/promises");
   const os = await import("node:os");
   const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "my-ego-patches-"));
@@ -815,7 +842,10 @@ test("export-chromium-patches.ps1: exports clean numbered patches excluding ego_
   }
 });
 
-test("ego-shim & daemon-worker: Phase 3 snapshotDiff, networkCapture, setSpacePolicy, and smartSubmit helpers", async () => {
+test(
+  "ego-shim & daemon-worker: Phase 3 snapshotDiff, networkCapture, setSpacePolicy, and smartSubmit helpers",
+  { skip: SKIP_NO_SDK },
+  async () => {
   const fsp = await import("node:fs/promises");
   const os = await import("node:os");
   const { FAST_TAG_CDP, encodeTaggedFrame } = await import("./protocol.mjs");
@@ -1301,7 +1331,10 @@ test("launch-my-ego: resolveBrowserExe priority and single-instance daemon lock"
   }
 });
 
-test("launch-my-ego: strict *S-1-15-2-2 LPAC ACL check rejects S-1-15-2-1 alone", async () => {
+test(
+  "launch-my-ego: strict *S-1-15-2-2 LPAC ACL check rejects S-1-15-2-1 alone",
+  { skip: SKIP_NON_WIN },
+  async () => {
   const fs = await import("node:fs");
   const fsp = await import("node:fs/promises");
   const os = await import("node:os");
@@ -1474,7 +1507,10 @@ test("ego-shim: Phase 6 RPCs (hello, revokeSpace, setDefaultPolicy, openUserWind
   }
 });
 
-test("daemon: per-agent parallel worker pool executes 4 agents concurrently, isolates crashes, and evicts LRU", async () => {
+test(
+  "daemon: per-agent parallel worker pool executes 4 agents concurrently, isolates crashes, and evicts LRU",
+  { skip: !HAS_UPSTREAM_SDK && "requires sibling citrolabs/ego-lite SDK build or MY_EGO_SDK_PATH" },
+  async () => {
   const fsp = await import("node:fs/promises");
   const os = await import("node:os");
   const stateDir = await fsp.mkdtemp(path.join(os.tmpdir(), "my-ego-pool-state-"));

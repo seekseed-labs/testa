@@ -77,7 +77,7 @@
 }
 ```
 - 对一般绑定（如 `listTabs`、`createTaskSpace`、`setAgentTaskState`），Node 垫片将带 `error` + `error_code` 的响应 **resolve 为 `{ error, error_code }`**。
-- 对 `snapshot`，Node 垫片将其转为 **`Error(error)` 并挂上 `.error_code` 后 `reject`**（符合 `docs/native-bindings-api.md` 契约）。
+- 对 `snapshot`，Node 垫片将其转为 **`Error(error)` 并挂上 `.error_code` 后 `reject`**（符合上游 `citrolabs/ego-lite` `docs/native-bindings-api.md` 契约）。
 
 ### 2.4 Push Events（Browser → Node，服务端主动推送）
 

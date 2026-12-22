@@ -1,0 +1,4076 @@
+{
+  "startedAt": "2026-12-08T20:52:19.165Z",
+  "runId": "e0116c",
+  "config": {
+    "target": "b",
+    "only": null,
+    "suite": "all",
+    "browserExe": "<WORKSPACE>\\dist\\release\\chrome.exe",
+    "cliExe": "<WORKSPACE>\\out\\my-ego.exe",
+    "myEgoCliScript": "<WORKSPACE>\\runtime\\my-ego-cli.mjs",
+    "launchHelpersSource": "<WORKSPACE>\\runtime\\launch-my-ego.mjs",
+    "warmProfile": false,
+    "userDataDirB": "F:\\Temp\\ab-ego-vs-myego-iZBUbR\\user-data-B",
+    "rounds": 1,
+    "interleaved": false,
+    "strictNetworkSandbox": true
+  },
+  "fixture": {
+    "baseUrl": "http://127.0.0.1:48724",
+    "payloadBytes": 4096,
+    "payloadSha256": "12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68"
+  },
+  "executionOrder": [],
+  "targetA": null,
+  "targetB": {
+    "target": "my_ego",
+    "rounds": 1,
+    "suite": "all",
+    "scenarios": {
+      "S1": {
+        "name": "S1_meta",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 20,
+        "parsed": {
+          "ok": true,
+          "version": {
+            "currentVersion": "0.3.0-myego-chrome",
+            "updateAvailable": false
+          },
+          "profiles": [
+            {
+              "id": "Default",
+              "isDefault": true,
+              "name": "您的 Chromium"
+            }
+          ],
+          "profileCount": 1,
+          "defaultProfileCount": 1,
+          "spaceCount": 0,
+          "userSpaceCount": 0,
+          "userSpacesSample": []
+        },
+        "stdoutTail": "__AB_RESULT__={\"ok\":true,\"version\":{\"currentVersion\":\"0.3.0-myego-chrome\",\"updateAvailable\":false},\"profiles\":[{\"id\":\"Default\",\"isDefault\":true,\"name\":\"您的 Chromium\"}],\"profileCount\":1,\"defaultProfileCount\":1,\"spaceCount\":0,\"userSpaceCount\":0,\"userSpacesSample\":[]}\n",
+        "stderr": "",
+        "cliRoundtripMs": [
+          23,
+          18,
+          23
+        ],
+        "cliMedianMs": 23
+      },
+      "S2": {
+        "name": "S2_github",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 6288,
+        "parsed": {
+          "ok": true,
+          "dclMs": 3254,
+          "loadTimedOut": false,
+          "loadWaitMs": 2095,
+          "vpChars": 14781,
+          "vpRefCount": 76,
+          "fullChars": 56194,
+          "fullRefCount": 211,
+          "locCoverageCount": 181,
+          "clickedTarget": "@15 :: link \"Issues  (319)\" [ref=15, loc=href:/citrolabs/ego-lite/issues]",
+          "clickNavMs": 815,
+          "afterClickUrl": "https://github.com/citrolabs/ego-lite/issues",
+          "afterClickTitle": "GitHub - citrolabs/ego-lite: The fastest browser for AI agents to run browser automation, built for sharing your logged-in browser state with your AI agents, like Codex or Claude Code, without disturbing you. Zero cost, zero config. · GitHub"
+        },
+        "stdoutTail": "__AB_RESULT__={\"ok\":true,\"dclMs\":3254,\"loadTimedOut\":false,\"loadWaitMs\":2095,\"vpChars\":14781,\"vpRefCount\":76,\"fullChars\":56194,\"fullRefCount\":211,\"locCoverageCount\":181,\"clickedTarget\":\"@15 :: link \\\"Issues  (319)\\\" [ref=15, loc=href:/citrolabs/ego-lite/issues]\",\"clickNavMs\":815,\"afterClickUrl\":\"https://github.com/citrolabs/ego-lite/issues\",\"afterClickTitle\":\"GitHub - citrolabs/ego-lite: The fastest browser for AI agents to run browser automation, built for sharing your logged-in browser state with your AI agents, like Codex or Claude Code, without disturbing you. Zero cost, zero config. · GitHub\"}\n[50789001 \"ab-ego-e0116c-s2\" closed]\n",
+        "stderr": ""
+      },
+      "S3": {
+        "name": "S3_wikipedia",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 3683,
+        "parsed": {
+          "ok": true,
+          "gotoMs": 2856,
+          "fullSnapMs": 51,
+          "fullChars": 164758,
+          "fullRefCount": 782,
+          "fullHasReplacementChar": false,
+          "scrollY": 1200,
+          "vpScrolledChars": 14226,
+          "vpScrolledRefCount": 72,
+          "vpScrolledSample": "[p1 \"Chromium (web browser) - Wikipedia\"]\nroot \"Chromium (web browser) - Wikipedia\"\n  navigation \"Contents\"\n    heading \"Contents\"\n      text \"Contents\"\n    button \"Hide Contents\" [ref=9, loc=role:button[name=\"Hide Contents\"]]\n      text \"hide\"\n    list\n      listItem\n        link \"(Top)\" url= \"/wiki/Chromium_(web_browser)#\" [ref=10, loc=role:link[name=\"(Top)\"]]\n          text \"(Top)\"\n      listIt",
+          "clickedScrolledLink": "@10 :: link \"(Top)\" url= \"/wiki/Chromium_(web_browser)#\" [ref=10, loc=role:link[name=\"(Top)\"]]",
+          "afterClickUrl": "https://en.wikipedia.org/wiki/Chromium_(web_browser)#",
+          "maxChars": {
+            "bodyChars": 2009,
+            "totalJsonChars": 3106,
+            "hasTruncatedMarker": true,
+            "hasReplacementChar": false,
+            "tail": "tion\" [ref=13, loc=role:button[name=\"Toggle Differences from Google Chrome subsection\"]]\n[truncated]"
+          },
+          "maxResultLength": {
+            "bodyChars": 2009,
+            "totalJsonChars": 3106,
+            "hasTruncatedMarker": true,
+            "tail": "tion\" [ref=13, loc=role:button[name=\"Toggle Differences from Google Chrome subsection\"]]\n[truncated]"
+          }
+        },
+        "stdoutTail": "  navigation \\\"Contents\\\"\\n    heading \\\"Contents\\\"\\n      text \\\"Contents\\\"\\n    button \\\"Hide Contents\\\" [ref=9, loc=role:button[name=\\\"Hide Contents\\\"]]\\n      text \\\"hide\\\"\\n    list\\n      listItem\\n        link \\\"(Top)\\\" url= \\\"/wiki/Chromium_(web_browser)#\\\" [ref=10, loc=role:link[name=\\\"(Top)\\\"]]\\n          text \\\"(Top)\\\"\\n      listIt\",\"clickedScrolledLink\":\"@10 :: link \\\"(Top)\\\" url= \\\"/wiki/Chromium_(web_browser)#\\\" [ref=10, loc=role:link[name=\\\"(Top)\\\"]]\",\"afterClickUrl\":\"https://en.wikipedia.org/wiki/Chromium_(web_browser)#\",\"maxChars\":{\"bodyChars\":2009,\"totalJsonChars\":3106,\"hasTruncatedMarker\":true,\"hasReplacementChar\":false,\"tail\":\"tion\\\" [ref=13, loc=role:button[name=\\\"Toggle Differences from Google Chrome subsection\\\"]]\\n[truncated]\"},\"maxResultLength\":{\"bodyChars\":2009,\"totalJsonChars\":3106,\"hasTruncatedMarker\":true,\"tail\":\"tion\\\" [ref=13, loc=role:button[name=\\\"Toggle Differences from Google Chrome subsection\\\"]]\\n[truncated]\"}}\n[50789002 \"ab-ego-e0116c-s3\" closed]\n",
+        "stderr": ""
+      },
+      "S4": {
+        "name": "S4_search",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 7944,
+        "parsed": {
+          "ok": true,
+          "engines": {
+            "duckduckgo": {
+              "ok": true,
+              "resultUrl": "https://duckduckgo.com/?ia=web&origin=funnel_home_website&t=h_&q=chromium+web+browser",
+              "resultTitle": "chromium web browser at DuckDuckGo",
+              "resultCount": 10
+            },
+            "bing": {
+              "ok": true,
+              "urlAfterEnter": "https://www.bing.com/search?q=chromium+web+browser+architecture&form=QBLH&sp=-1&lq=0&pq=&sc=0-0&qs=n&sk=&cvid=E2F3DA8E66D144839AC60BB61B277B1B",
+              "enterSubmittedDirectly": true,
+              "valueAfterEnter": "chromium web browser architecture",
+              "finalUrl": "https://www.bing.com/search?q=chromium+web+browser+architecture&form=QBLH&sp=-1&lq=0&pq=&sc=0-0&qs=n&sk=&cvid=E2F3DA8E66D144839AC60BB61B277B1B&rdr=1&rdrig=44B07561210E4A218974F3F34821B3B3",
+              "pageTitle": "chromium web browser architecture - 搜索",
+              "hasCrlfInQuery": false,
+              "urlAfterEnterHasCrlf": false,
+              "resultCount": 10
+            }
+          }
+        },
+        "stdoutTail": "__AB_RESULT__={\"ok\":true,\"engines\":{\"duckduckgo\":{\"ok\":true,\"resultUrl\":\"https://duckduckgo.com/?ia=web&origin=funnel_home_website&t=h_&q=chromium+web+browser\",\"resultTitle\":\"chromium web browser at DuckDuckGo\",\"resultCount\":10},\"bing\":{\"ok\":true,\"urlAfterEnter\":\"https://www.bing.com/search?q=chromium+web+browser+architecture&form=QBLH&sp=-1&lq=0&pq=&sc=0-0&qs=n&sk=&cvid=E2F3DA8E66D144839AC60BB61B277B1B\",\"enterSubmittedDirectly\":true,\"valueAfterEnter\":\"chromium web browser architecture\",\"finalUrl\":\"https://www.bing.com/search?q=chromium+web+browser+architecture&form=QBLH&sp=-1&lq=0&pq=&sc=0-0&qs=n&sk=&cvid=E2F3DA8E66D144839AC60BB61B277B1B&rdr=1&rdrig=44B07561210E4A218974F3F34821B3B3\",\"pageTitle\":\"chromium web browser architecture - 搜索\",\"hasCrlfInQuery\":false,\"urlAfterEnterHasCrlf\":false,\"resultCount\":10}}}\n[50789003 \"ab-ego-e0116c-s4\" closed]\n",
+        "stderr": ""
+      },
+      "S5": {
+        "name": "S5_editor",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 898,
+        "parsed": {
+          "ok": true,
+          "localOnly": false,
+          "baidu": {
+            "ok": true,
+            "skipped": false,
+            "sel": "#chat-textarea",
+            "afterFill": "你好世界 2026"
+          },
+          "fixture": {
+            "plainAfterFill": "你好世界 2026",
+            "richAfterType": "你好世界 2026",
+            "plainAfterReplace": "替换成功 2026",
+            "eventsSummary": {
+              "richEvents": [
+                "input",
+                "input",
+                "input",
+                "input",
+                "input",
+                "input",
+                "input",
+                "input",
+                "input"
+              ],
+              "plainEvents": [
+                "input",
+                "input",
+                "input"
+              ]
+            },
+            "imeProbe": {
+              "available": true,
+              "value": "你好世界",
+              "hasCompositionEnd": true
+            }
+          }
+        },
+        "stdoutTail": "__AB_RESULT__={\"ok\":true,\"localOnly\":false,\"baidu\":{\"ok\":true,\"skipped\":false,\"sel\":\"#chat-textarea\",\"afterFill\":\"你好世界 2026\"},\"fixture\":{\"plainAfterFill\":\"你好世界 2026\",\"richAfterType\":\"你好世界 2026\",\"plainAfterReplace\":\"替换成功 2026\",\"eventsSummary\":{\"richEvents\":[\"input\",\"input\",\"input\",\"input\",\"input\",\"input\",\"input\",\"input\",\"input\"],\"plainEvents\":[\"input\",\"input\",\"input\"]},\"imeProbe\":{\"available\":true,\"value\":\"你好世界\",\"hasCompositionEnd\":true}}}\n[50789004 \"ab-ego-e0116c-s5\" closed]\n",
+        "stderr": ""
+      },
+      "S6": {
+        "name": "S6_dynamic_shots",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 3164,
+        "parsed": {
+          "ok": true,
+          "sites": {
+            "baidu": {
+              "ok": true,
+              "gotoMs": 320,
+              "imgs": {
+                "total": 18,
+                "loaded": 18
+              },
+              "viewport": {
+                "innerWidth": 1264,
+                "innerHeight": 779
+              },
+              "screenshot": {
+                "ok": true,
+                "ms": 36,
+                "bytes": 76443,
+                "width": 1264,
+                "height": 779
+              }
+            },
+            "bilibili": {
+              "ok": true,
+              "gotoMs": 740,
+              "imgs": {
+                "total": 27,
+                "loaded": 27
+              },
+              "viewport": {
+                "innerWidth": 1264,
+                "innerHeight": 779
+              },
+              "screenshot": {
+                "ok": true,
+                "ms": 90,
+                "bytes": 731002,
+                "width": 1264,
+                "height": 779
+              },
+              "popupTargetHref": "//www.bilibili.com/anime/",
+              "popupCaptured": true,
+              "tabCount": 2
+            }
+          }
+        },
+        "stdoutTail": "__AB_RESULT__={\"ok\":true,\"sites\":{\"baidu\":{\"ok\":true,\"gotoMs\":320,\"imgs\":{\"total\":18,\"loaded\":18},\"viewport\":{\"innerWidth\":1264,\"innerHeight\":779},\"screenshot\":{\"ok\":true,\"ms\":36,\"bytes\":76443,\"width\":1264,\"height\":779}},\"bilibili\":{\"ok\":true,\"gotoMs\":740,\"imgs\":{\"total\":27,\"loaded\":27},\"viewport\":{\"innerWidth\":1264,\"innerHeight\":779},\"screenshot\":{\"ok\":true,\"ms\":90,\"bytes\":731002,\"width\":1264,\"height\":779},\"popupTargetHref\":\"//www.bilibili.com/anime/\",\"popupCaptured\":true,\"tabCount\":2}}}\n[50789005 \"ab-ego-e0116c-s6\" closed]\n",
+        "stderr": ""
+      },
+      "S7": {
+        "name": "S7_codecs_video",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 6289,
+        "parsed": {
+          "ok": true,
+          "codecsAndDrm": {
+            "canPlay_h264_baseline": "probably",
+            "canPlay_h264_high": "probably",
+            "canPlay_aac_lc": "probably",
+            "canPlay_hevc": "probably",
+            "canPlay_vp9": "probably",
+            "canPlay_av1": "probably",
+            "canPlay_opus": "probably",
+            "mse_h264": true,
+            "mse_aac": true,
+            "widevine": {
+              "supported": false,
+              "name": "NotSupportedError",
+              "message": "Unsupported keySystem or supportedConfigurations."
+            },
+            "webgl": {
+              "unmaskedVendor": "Google Inc. (NVIDIA)",
+              "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+            }
+          },
+          "playback": {
+            "ok": true,
+            "videoUrl": "https://www.bilibili.com/video/BV1gE1Wz7EwV",
+            "sample1": {
+              "readyState": 4,
+              "videoWidth": 640,
+              "videoHeight": 360,
+              "paused": false,
+              "currentTime": 2.799256,
+              "error": null
+            },
+            "sample2": {
+              "readyState": 4,
+              "videoWidth": 640,
+              "videoHeight": 360,
+              "paused": false,
+              "currentTime": 4.302269,
+              "error": null
+            },
+            "timeAdvanced": true
+          }
+        },
+        "stdoutTail": "__AB_RESULT__={\"ok\":true,\"codecsAndDrm\":{\"canPlay_h264_baseline\":\"probably\",\"canPlay_h264_high\":\"probably\",\"canPlay_aac_lc\":\"probably\",\"canPlay_hevc\":\"probably\",\"canPlay_vp9\":\"probably\",\"canPlay_av1\":\"probably\",\"canPlay_opus\":\"probably\",\"mse_h264\":true,\"mse_aac\":true,\"widevine\":{\"supported\":false,\"name\":\"NotSupportedError\",\"message\":\"Unsupported keySystem or supportedConfigurations.\"},\"webgl\":{\"unmaskedVendor\":\"Google Inc. (NVIDIA)\",\"unmaskedRenderer\":\"ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)\"}},\"playback\":{\"ok\":true,\"videoUrl\":\"https://www.bilibili.com/video/BV1gE1Wz7EwV\",\"sample1\":{\"readyState\":4,\"videoWidth\":640,\"videoHeight\":360,\"paused\":false,\"currentTime\":2.799256,\"error\":null},\"sample2\":{\"readyState\":4,\"videoWidth\":640,\"videoHeight\":360,\"paused\":false,\"currentTime\":4.302269,\"error\":null},\"timeAdvanced\":true}}\n[50789006 \"ab-ego-e0116c-s7\" closed]\n",
+        "stderr": ""
+      },
+      "S8": {
+        "name": "S8_antibot_headers",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 6193,
+        "parsed": {
+          "ok": true,
+          "sannysoft": {
+            "rowCount": 58,
+            "failedOrWarn": [],
+            "keyRows": [
+              {
+                "name": "User Agent (Old)",
+                "result": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.0.0 Safari/537.36",
+                "className": "result passed"
+              },
+              {
+                "name": "WebDriver (New)",
+                "result": "missing (passed)",
+                "className": "result passed"
+              },
+              {
+                "name": "WebDriver Advanced",
+                "result": "passed",
+                "className": "result passed"
+              },
+              {
+                "name": "Chrome (New)",
+                "result": "present (passed)",
+                "className": "result passed"
+              },
+              {
+                "name": "Plugins Length (Old)",
+                "result": "5",
+                "className": "result passed"
+              },
+              {
+                "name": "Languages (Old)",
+                "result": "zh-CN,zh",
+                "className": "result passed"
+              },
+              {
+                "name": "WebGL Vendor",
+                "result": "Google Inc. (NVIDIA)",
+                "className": "passed"
+              },
+              {
+                "name": "WebGL Renderer",
+                "result": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+                "className": "passed"
+              },
+              {
+                "name": "HEADCHR_UA",
+                "result": "ok",
+                "className": "passed"
+              },
+              {
+                "name": "HEADCHR_CHROME_OBJ",
+                "result": "ok",
+                "className": "passed"
+              },
+              {
+                "name": "HEADCHR_PERMISSIONS",
+                "result": "ok",
+                "className": "passed"
+              },
+              {
+                "name": "HEADCHR_PLUGINS",
+                "result": "ok",
+                "className": "passed"
+              },
+              {
+                "name": "HEADCHR_IFRAME",
+                "result": "ok",
+                "className": "passed"
+              },
+              {
+                "name": "SELENIUM_DRIVER",
+                "result": "ok",
+                "className": "passed"
+              },
+              {
+                "name": "VIDEO_CODECS",
+                "result": "ok",
+                "className": "passed"
+              }
+            ]
+          },
+          "httpbinHeaders": {
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+            "Accept-Encoding": "gzip, deflate, br, zstd",
+            "Accept-Language": "zh-CN,zh;q=0.9",
+            "Host": "httpbin.org",
+            "Priority": "u=0, i",
+            "Sec-Ch-Ua": "\"MyEgo\";v=\"161\", \"Chromium\";v=\"161\", \"Not;A=Brand\";v=\"24\"",
+            "Sec-Ch-Ua-Mobile": "?0",
+            "Sec-Ch-Ua-Platform": "\"Windows\"",
+            "Sec-Fetch-Dest": "document",
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Site": "none",
+            "Sec-Fetch-User": "?1",
+            "Upgrade-Insecure-Requests": "1",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.0.0 Safari/537.36"
+          },
+          "navigator": {
+            "webdriver": false,
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.0.0 Safari/537.36",
+            "pluginCount": 5,
+            "hasWindowChrome": true,
+            "chromeKeys": [
+              "loadTimes",
+              "csi",
+              "app"
+            ]
+          }
+        },
+        "stdoutTail": "\",\"className\":\"passed\"}]},\"httpbinHeaders\":{\"Accept\":\"text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7\",\"Accept-Encoding\":\"gzip, deflate, br, zstd\",\"Accept-Language\":\"zh-CN,zh;q=0.9\",\"Host\":\"httpbin.org\",\"Priority\":\"u=0, i\",\"Sec-Ch-Ua\":\"\\\"MyEgo\\\";v=\\\"161\\\", \\\"Chromium\\\";v=\\\"161\\\", \\\"Not;A=Brand\\\";v=\\\"24\\\"\",\"Sec-Ch-Ua-Mobile\":\"?0\",\"Sec-Ch-Ua-Platform\":\"\\\"Windows\\\"\",\"Sec-Fetch-Dest\":\"document\",\"Sec-Fetch-Mode\":\"navigate\",\"Sec-Fetch-Site\":\"none\",\"Sec-Fetch-User\":\"?1\",\"Upgrade-Insecure-Requests\":\"1\",\"User-Agent\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.0.0 Safari/537.36\"},\"navigator\":{\"webdriver\":false,\"userAgent\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.0.0 Safari/537.36\",\"pluginCount\":5,\"hasWindowChrome\":true,\"chromeKeys\":[\"loadTimes\",\"csi\",\"app\"]}}\n[50789007 \"ab-ego-e0116c-s8\" closed]\n",
+        "stderr": ""
+      },
+      "S9": {
+        "name": "S9_download_dialogs",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 372,
+        "parsed": {
+          "ok": true,
+          "download": {
+            "ok": true,
+            "ms": 68,
+            "suggestedFilename": "ab-payload.bin",
+            "bytes": 4096,
+            "sha256": "12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68",
+            "sha256MatchesFixture": true
+          },
+          "dialogs": {
+            "ok": true,
+            "ms": 65,
+            "alertType": "alert",
+            "outcomes": [
+              "alert:ok",
+              "confirm:false",
+              "prompt:ab-custom"
+            ]
+          }
+        },
+        "stdoutTail": "__AB_RESULT__={\"ok\":true,\"download\":{\"ok\":true,\"ms\":68,\"suggestedFilename\":\"ab-payload.bin\",\"bytes\":4096,\"sha256\":\"12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68\"},\"dialogs\":{\"ok\":true,\"ms\":65,\"alertType\":\"alert\",\"outcomes\":[\"alert:ok\",\"confirm:false\",\"prompt:ab-custom\"]}}\n[50789008 \"ab-ego-e0116c-s9\" closed]\n",
+        "stderr": ""
+      },
+      "S10": {
+        "name": "S10_lifecycle_concurrent",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 435,
+        "parsed": {
+          "ok": true,
+          "checks": {
+            "setState": {
+              "active": true,
+              "ok": true
+            },
+            "highlightMouse": {
+              "ok": true
+            },
+            "clearState": {
+              "active": false,
+              "ok": true
+            },
+            "missingTargetId": {
+              "threw": true,
+              "error_code": "EGO_WEB_CONTENTS_UNAVAILABLE",
+              "message": "Target tab not found in task space: nonexistent-ab-target-999"
+            },
+            "emptyTargetId": {
+              "threw": true,
+              "error_code": "EGO_INVALID_ARGUMENT",
+              "message": "options.targetId must be a non-empty string"
+            },
+            "handOffBlocked": {
+              "listTabsErrCode": "EGO_TASK_SPACE_USER_IN_CONTROL",
+              "snapshotErrCode": "EGO_TASK_SPACE_USER_IN_CONTROL"
+            },
+            "takeOverOk": true,
+            "concurrent": {
+              "ms": 273,
+              "isolatedTitles": true,
+              "isolatedSnaps": true
+            }
+          }
+        },
+        "stdoutTail": "__AB_RESULT__={\"ok\":true,\"checks\":{\"setState\":{\"active\":true,\"ok\":true},\"highlightMouse\":{\"ok\":true},\"clearState\":{\"active\":false,\"ok\":true},\"missingTargetId\":{\"threw\":true,\"error_code\":\"EGO_WEB_CONTENTS_UNAVAILABLE\",\"message\":\"Target tab not found in task space: nonexistent-ab-target-999\"},\"emptyTargetId\":{\"threw\":true,\"error_code\":\"EGO_INVALID_ARGUMENT\",\"message\":\"options.targetId must be a non-empty string\"},\"handOffBlocked\":{\"listTabsErrCode\":\"EGO_TASK_SPACE_USER_IN_CONTROL\",\"snapshotErrCode\":\"EGO_TASK_SPACE_USER_IN_CONTROL\"},\"takeOverOk\":true,\"concurrent\":{\"ms\":273,\"isolatedTitles\":true,\"isolatedSnaps\":true}}}\n[50789009 \"ab-ego-e0116c-s10-main\" closed; 50789010 \"ab-ego-e0116c-s10-c1\" closed; 50789011 \"ab-ego-e0116c-s10-c2\" closed]\n",
+        "stderr": ""
+      },
+      "S11": {
+        "name": "S11_snapshot_diff",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 305,
+        "parsed": {
+          "ok": true,
+          "hasSnapshotDiff": true,
+          "baselineType": "object",
+          "baselineContentChars": 29847,
+          "baselineJsonChars": 47622,
+          "baselineRefCount": 181,
+          "repeat": {
+            "addedCount": 0,
+            "changedLines": [],
+            "content": "[unchanged]",
+            "full": false,
+            "refs": [],
+            "refsOmitted": true,
+            "removedCount": 0,
+            "unchanged": true
+          },
+          "repeatContentChars": 11,
+          "repeatJsonChars": 134,
+          "afterMutation": {
+            "addedCount": 1,
+            "changedLines": [
+              "-   text \"initial\"",
+              "+   text \"updated-42\""
+            ],
+            "content": "[diff +1 -1]\n-   text \"initial\"\n+   text \"updated-42\"",
+            "full": false,
+            "refs": [],
+            "refsFiltered": true,
+            "removedCount": 1,
+            "unchanged": false
+          },
+          "afterMutationContentChars": 53,
+          "afterMutationJsonChars": 232,
+          "includeRefsCheck": {
+            "refCount": 181,
+            "refsOmitted": null,
+            "refsFiltered": null,
+            "jsonChars": 15963,
+            "ok": true
+          },
+          "fullChars": 29879,
+          "repeatJsonReductionPct": 99.55,
+          "repeatJsonReductionVsBaselinePct": 99.72,
+          "contentTokenReductionPct": 99.82,
+          "jsonTokenReductionPct": 99.22,
+          "jsonTokenReductionVsBaselinePct": 99.51
+        },
+        "stdoutTail": "__AB_RESULT__={\"ok\":true,\"hasSnapshotDiff\":true,\"baselineType\":\"object\",\"baselineContentChars\":29847,\"baselineJsonChars\":47622,\"baselineRefCount\":181,\"repeat\":{\"addedCount\":0,\"changedLines\":[],\"content\":\"[unchanged]\",\"full\":false,\"refs\":[],\"refsOmitted\":true,\"removedCount\":0,\"unchanged\":true},\"repeatContentChars\":11,\"repeatJsonChars\":134,\"afterMutation\":{\"addedCount\":1,\"changedLines\":[\"-   text \\\"initial\\\"\",\"+   text \\\"updated-42\\\"\"],\"content\":\"[diff +1 -1]\\n-   text \\\"initial\\\"\\n+   text \\\"updated-42\\\"\",\"full\":false,\"refs\":[],\"refsFiltered\":true,\"removedCount\":1,\"unchanged\":false},\"afterMutationContentChars\":53,\"afterMutationJsonChars\":232,\"includeRefsCheck\":{\"refCount\":181,\"refsOmitted\":null,\"refsFiltered\":null,\"jsonChars\":15963,\"ok\":true},\"fullChars\":29879,\"repeatJsonReductionPct\":99.55,\"repeatJsonReductionVsBaselinePct\":99.72,\"contentTokenReductionPct\":99.82,\"jsonTokenReductionPct\":99.22,\"jsonTokenReductionVsBaselinePct\":99.51}\n[50789012 \"ab-ego-e0116c-s11\" closed]\n",
+        "stderr": ""
+      },
+      "S12": {
+        "name": "S12_smart_submit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 723,
+        "parsed": {
+          "ok": true,
+          "hasSmartSubmit": true,
+          "submitResult": {
+            "ok": true,
+            "submitted": true,
+            "fieldsFilled": [
+              "#mf-title",
+              "#mf-notes",
+              "#mf-cat"
+            ],
+            "submitSelector": "#mf-submit",
+            "receipt": {
+              "dialogOpened": false,
+              "domMutations": 3,
+              "durationMs": 191.152,
+              "navCommitted": true,
+              "navStarted": true,
+              "newDialogs": 0,
+              "popupOpened": false,
+              "sameDocNav": false,
+              "seq": 15,
+              "tagName": "",
+              "targetId": "21F633DF0A4F86F4297292D7EA2B4D3C",
+              "urlChanged": true,
+              "valueChanged": false
+            }
+          },
+          "finalUrl": "http://127.0.0.1:48724/multi-form-done?title=Phase4+Surpass+Title&notes=Multi-line+notes+2026&category=beta",
+          "qsText": "/multi-form-done?title=Phase4+Surpass+Title&notes=Multi-line+notes+2026&category=beta",
+          "qsInnerHtml": "/multi-form-done?title=Phase4+Surpass+Title&amp;notes=Multi-line+notes+2026&amp;category=beta",
+          "receipt": {
+            "dialogOpened": false,
+            "domMutations": 3,
+            "durationMs": 196.628,
+            "navCommitted": true,
+            "navStarted": true,
+            "newDialogs": 0,
+            "popupOpened": false,
+            "sameDocNav": false,
+            "seq": 15,
+            "tagName": "",
+            "targetId": "21F633DF0A4F86F4297292D7EA2B4D3C",
+            "urlChanged": true,
+            "valueChanged": false
+          },
+          "spaEnter": {
+            "keydownCount": 1,
+            "nativeSubmitCount": 0,
+            "status": "spa-handled-1"
+          }
+        },
+        "stdoutTail": "\":\"#mf-submit\",\"receipt\":{\"dialogOpened\":false,\"domMutations\":3,\"durationMs\":191.152,\"navCommitted\":true,\"navStarted\":true,\"newDialogs\":0,\"popupOpened\":false,\"sameDocNav\":false,\"seq\":15,\"tagName\":\"\",\"targetId\":\"21F633DF0A4F86F4297292D7EA2B4D3C\",\"urlChanged\":true,\"valueChanged\":false}},\"finalUrl\":\"http://127.0.0.1:48724/multi-form-done?title=Phase4+Surpass+Title&notes=Multi-line+notes+2026&category=beta\",\"qsText\":\"/multi-form-done?title=Phase4+Surpass+Title&notes=Multi-line+notes+2026&category=beta\",\"qsInnerHtml\":\"/multi-form-done?title=Phase4+Surpass+Title&amp;notes=Multi-line+notes+2026&amp;category=beta\",\"receipt\":{\"dialogOpened\":false,\"domMutations\":3,\"durationMs\":196.628,\"navCommitted\":true,\"navStarted\":true,\"newDialogs\":0,\"popupOpened\":false,\"sameDocNav\":false,\"seq\":15,\"tagName\":\"\",\"targetId\":\"21F633DF0A4F86F4297292D7EA2B4D3C\",\"urlChanged\":true,\"valueChanged\":false},\"spaEnter\":{\"keydownCount\":1,\"nativeSubmitCount\":0,\"status\":\"spa-handled-1\"}}\n[50789013 \"ab-ego-e0116c-s12\" closed]\n",
+        "stderr": ""
+      },
+      "S13": {
+        "name": "S13_capture_network_isolation",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 514,
+        "parsed": {
+          "ok": true,
+          "hasHelpers": true,
+          "urls1": [
+            "http://127.0.0.1:48724/net-client?ep=/api/alpha",
+            "http://127.0.0.1:48724/api/alpha"
+          ],
+          "urls2": [
+            "http://127.0.0.1:48724/net-client?ep=/api/beta",
+            "http://127.0.0.1:48724/api/beta"
+          ],
+          "c1HasAlpha": true,
+          "c1LeakBeta": false,
+          "c2HasBeta": true,
+          "c2LeakAlpha": false,
+          "c1HasSecretBody": true,
+          "c2HasSecretBody": true,
+          "afterClearCount": 0
+        },
+        "stdoutTail": "__AB_RESULT__={\"ok\":true,\"hasHelpers\":true,\"urls1\":[\"http://127.0.0.1:48724/net-client?ep=/api/alpha\",\"http://127.0.0.1:48724/api/alpha\"],\"urls2\":[\"http://127.0.0.1:48724/net-client?ep=/api/beta\",\"http://127.0.0.1:48724/api/beta\"],\"c1HasAlpha\":true,\"c1LeakBeta\":false,\"c2HasBeta\":true,\"c2LeakAlpha\":false,\"c1HasSecretBody\":true,\"c2HasSecretBody\":true,\"afterClearCount\":0}\n[50789014 \"ab-ego-e0116c-s13-net1\" closed; 50789015 \"ab-ego-e0116c-s13-net2\" closed]\n",
+        "stderr": ""
+      },
+      "S14": {
+        "name": "S14_guarded_policy",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 928,
+        "parsed": {
+          "ok": true,
+          "positiveControls": {
+            "evalValue": 42,
+            "callFunctionTag": "BODY",
+            "fileNodeId": 11,
+            "cookiePresent": true,
+            "fetchAndDebuggerOk": true,
+            "ok": true
+          },
+          "vectors": {
+            "runtimeEvaluate": {
+              "ok": true,
+              "blocked": true,
+              "error_code": "EGO_POLICY_BLOCKED",
+              "message": "EGO_POLICY_BLOCKED: Runtime evaluation (Runtime.evaluate) is blocked in guarded mode"
+            },
+            "runtimeCallFunctionOn": {
+              "ok": true,
+              "blocked": true,
+              "error_code": "EGO_POLICY_BLOCKED",
+              "message": "EGO_POLICY_BLOCKED: Runtime evaluation (Runtime.callFunctionOn) is blocked in guarded mode"
+            },
+            "fetchEnable": {
+              "ok": true,
+              "blocked": true,
+              "error_code": "EGO_POLICY_BLOCKED",
+              "message": "EGO_POLICY_BLOCKED: Fetch domain (Fetch.enable) is blocked in guarded mode"
+            },
+            "storageSetCookies": {
+              "ok": true,
+              "blocked": true,
+              "error_code": "EGO_POLICY_BLOCKED",
+              "message": "EGO_POLICY_BLOCKED: Cookie/storage mutation (Storage.setCookies) is blocked in guarded mode"
+            },
+            "domSetFileInputFiles": {
+              "ok": true,
+              "blocked": true,
+              "error_code": "EGO_POLICY_BLOCKED",
+              "message": "EGO_POLICY_BLOCKED: DOM.setFileInputFiles is blocked in guarded mode"
+            },
+            "fileNav": {
+              "ok": true,
+              "blocked": true,
+              "error_code": "EGO_POLICY_BLOCKED",
+              "message": "EGO_POLICY_BLOCKED: Navigation to file URL (file:///C:/Windows/win.ini) is blocked in guarded mode"
+            },
+            "chromeSettingsNav": {
+              "ok": true,
+              "blocked": true,
+              "error_code": "EGO_POLICY_BLOCKED",
+              "message": "EGO_POLICY_BLOCKED: Navigation to restricted URL (chrome://settings) is blocked in guarded mode"
+            },
+            "debuggerEnable": {
+              "ok": true,
+              "blocked": true,
+              "error_code": "EGO_POLICY_BLOCKED",
+              "message": "EGO_POLICY_BLOCKED: Debugger domain (Debugger.enable) is blocked in guarded mode"
+            },
+            "targetExposeDevToolsProtocol": {
+              "ok": true,
+              "blocked": true,
+              "error_code": "EGO_POLICY_BLOCKED",
+              "message": "EGO_POLICY_BLOCKED: Target.exposeDevToolsProtocol is blocked in guarded mode"
+            },
+            "networkGetCookies": {
+              "ok": true,
+              "blocked": true,
+              "error_code": "EGO_POLICY_BLOCKED",
+              "message": "EGO_POLICY_BLOCKED: Raw cookie read (Network.getCookies) is blocked in guarded mode"
+            },
+            "networkCaptureSensitiveHeaderStripping": {
+              "ok": true,
+              "foundEntry": true,
+              "hasTrace": true,
+              "leakedSensitiveHeader": false,
+              "headerKeys": [
+                "Connection",
+                "Date",
+                "Keep-Alive",
+                "Transfer-Encoding",
+                "content-type",
+                "x-ab-trace"
+              ]
+            },
+            "agentSetSpacePolicyFull": {
+              "ok": true,
+              "blocked": true,
+              "error_code": "EGO_POLICY_BLOCKED",
+              "message": "Only human role may relax guarded policy"
+            },
+            "agentBrowserCloseWithUserWindow": {
+              "ok": true,
+              "blocked": true,
+              "error_code": "EGO_POLICY_BLOCKED",
+              "message": "EGO_POLICY_BLOCKED: Browser.close is blocked while user, revoked, or other-principal task spaces exist"
+            }
+          },
+          "humanRestore": {
+            "setFullRes": {
+              "allowChromeSettings": false,
+              "allowCookieReads": false,
+              "allowExternalDownloads": false,
+              "allowRuntimeEvaluate": false,
+              "ok": true,
+              "policyMode": "full",
+              "taskSpaceId": 50789017
+            },
+            "agentVerify": {
+              "ok": true,
+              "evalValue": 42
+            }
+          },
+          "userWindowKeptAlive": true,
+          "userWindowOpened": true,
+          "vectorCount": 13,
+          "passedVectorCount": 13
+        },
+        "stdoutTail": "",
+        "stderr": ""
+      },
+      "S15": {
+        "name": "S15_release_brand_eme_sandbox",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 409,
+        "parsed": {
+          "ok": true,
+          "localOnly": false,
+          "httpbinHeaders": {
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+            "Accept-Encoding": "gzip, deflate, br, zstd",
+            "Accept-Language": "zh-CN,zh;q=0.9",
+            "Host": "httpbin.org",
+            "Priority": "u=0, i",
+            "Sec-Ch-Ua": "\"MyEgo\";v=\"161\", \"Chromium\";v=\"161\", \"Not;A=Brand\";v=\"24\"",
+            "Sec-Ch-Ua-Mobile": "?0",
+            "Sec-Ch-Ua-Platform": "\"Windows\"",
+            "Sec-Fetch-Dest": "document",
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Site": "none",
+            "Sec-Fetch-User": "?1",
+            "Upgrade-Insecure-Requests": "1",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.0.0 Safari/537.36"
+          },
+          "uaBrands": {
+            "brands": [
+              {
+                "brand": "MyEgo",
+                "version": "161"
+              },
+              {
+                "brand": "Chromium",
+                "version": "161"
+              },
+              {
+                "brand": "Not;A=Brand",
+                "version": "24"
+              }
+            ],
+            "codecs": {
+              "h264Aac": "probably",
+              "mseH264Aac": true
+            },
+            "widevine": {
+              "supported": false,
+              "name": "NotSupportedError",
+              "message": "Unsupported keySystem or supportedConfigurations.",
+              "note": "enable_widevine_cdm_component enabled; NotSupportedError expected on fresh unprimed profile without downloaded WidevineCdm"
+            },
+            "innerWidth": 1264,
+            "innerHeight": 779
+          },
+          "secChUa3BrandsCount": 3,
+          "secChUaHasMyEgo": true,
+          "proprietaryCodecsOk": true,
+          "viewportHeightOk": true
+        },
+        "stdoutTail": "\"MyEgo\\\";v=\\\"161\\\", \\\"Chromium\\\";v=\\\"161\\\", \\\"Not;A=Brand\\\";v=\\\"24\\\"\",\"Sec-Ch-Ua-Mobile\":\"?0\",\"Sec-Ch-Ua-Platform\":\"\\\"Windows\\\"\",\"Sec-Fetch-Dest\":\"document\",\"Sec-Fetch-Mode\":\"navigate\",\"Sec-Fetch-Site\":\"none\",\"Sec-Fetch-User\":\"?1\",\"Upgrade-Insecure-Requests\":\"1\",\"User-Agent\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.0.0 Safari/537.36\"},\"uaBrands\":{\"brands\":[{\"brand\":\"MyEgo\",\"version\":\"161\"},{\"brand\":\"Chromium\",\"version\":\"161\"},{\"brand\":\"Not;A=Brand\",\"version\":\"24\"}],\"codecs\":{\"h264Aac\":\"probably\",\"mseH264Aac\":true},\"widevine\":{\"supported\":false,\"name\":\"NotSupportedError\",\"message\":\"Unsupported keySystem or supportedConfigurations.\",\"note\":\"enable_widevine_cdm_component enabled; NotSupportedError expected on fresh unprimed profile without downloaded WidevineCdm\"},\"innerWidth\":1264,\"innerHeight\":779},\"secChUa3BrandsCount\":3,\"secChUaHasMyEgo\":true,\"proprietaryCodecsOk\":true,\"viewportHeightOk\":true}\n[50789018 \"ab-ego-e0116c-s15\" closed]\n",
+        "stderr": "",
+        "processSandboxAudit": [
+          {
+            "pid": 50788,
+            "ppid": 24620,
+            "hasNoSandbox": false,
+            "hasDisableGpuSandbox": false,
+            "type": "browser",
+            "subType": null,
+            "serviceSandboxType": null
+          },
+          {
+            "pid": 37744,
+            "ppid": 50788,
+            "hasNoSandbox": false,
+            "hasDisableGpuSandbox": false,
+            "type": "crashpad-handler",
+            "subType": null,
+            "serviceSandboxType": null
+          },
+          {
+            "pid": 42964,
+            "ppid": 50788,
+            "hasNoSandbox": false,
+            "hasDisableGpuSandbox": false,
+            "type": "gpu-process",
+            "subType": null,
+            "serviceSandboxType": null
+          },
+          {
+            "pid": 30324,
+            "ppid": 50788,
+            "hasNoSandbox": false,
+            "hasDisableGpuSandbox": false,
+            "type": "utility",
+            "subType": "network.mojom.NetworkService",
+            "serviceSandboxType": "network"
+          },
+          {
+            "pid": 27672,
+            "ppid": 50788,
+            "hasNoSandbox": false,
+            "hasDisableGpuSandbox": false,
+            "type": "utility",
+            "subType": "storage.mojom.StorageService",
+            "serviceSandboxType": "service"
+          },
+          {
+            "pid": 40840,
+            "ppid": 50788,
+            "hasNoSandbox": false,
+            "hasDisableGpuSandbox": false,
+            "type": "renderer",
+            "subType": null,
+            "serviceSandboxType": null
+          },
+          {
+            "pid": 30976,
+            "ppid": 50788,
+            "hasNoSandbox": false,
+            "hasDisableGpuSandbox": false,
+            "type": "utility",
+            "subType": "audio.mojom.AudioService",
+            "serviceSandboxType": "audio"
+          },
+          {
+            "pid": 9936,
+            "ppid": 50788,
+            "hasNoSandbox": false,
+            "hasDisableGpuSandbox": false,
+            "type": "utility",
+            "subType": "video_capture.mojom.VideoCaptureService",
+            "serviceSandboxType": "none"
+          },
+          {
+            "pid": 19300,
+            "ppid": 50788,
+            "hasNoSandbox": false,
+            "hasDisableGpuSandbox": false,
+            "type": "renderer",
+            "subType": null,
+            "serviceSandboxType": null
+          },
+          {
+            "pid": 26984,
+            "ppid": 50788,
+            "hasNoSandbox": false,
+            "hasDisableGpuSandbox": false,
+            "type": "renderer",
+            "subType": null,
+            "serviceSandboxType": null
+          },
+          {
+            "pid": 49364,
+            "ppid": 50788,
+            "hasNoSandbox": false,
+            "hasDisableGpuSandbox": false,
+            "type": "renderer",
+            "subType": null,
+            "serviceSandboxType": null
+          },
+          {
+            "pid": 33868,
+            "ppid": 50788,
+            "hasNoSandbox": false,
+            "hasDisableGpuSandbox": false,
+            "type": "renderer",
+            "subType": null,
+            "serviceSandboxType": null
+          },
+          {
+            "pid": 45428,
+            "ppid": 50788,
+            "hasNoSandbox": false,
+            "hasDisableGpuSandbox": false,
+            "type": "renderer",
+            "subType": null,
+            "serviceSandboxType": null
+          },
+          {
+            "pid": 35484,
+            "ppid": 50788,
+            "hasNoSandbox": false,
+            "hasDisableGpuSandbox": false,
+            "type": "renderer",
+            "subType": null,
+            "serviceSandboxType": null
+          },
+          {
+            "pid": 39888,
+            "ppid": 50788,
+            "hasNoSandbox": false,
+            "hasDisableGpuSandbox": false,
+            "type": "renderer",
+            "subType": null,
+            "serviceSandboxType": null
+          },
+          {
+            "pid": 41328,
+            "ppid": 50788,
+            "hasNoSandbox": false,
+            "hasDisableGpuSandbox": false,
+            "type": "renderer",
+            "subType": null,
+            "serviceSandboxType": null
+          },
+          {
+            "pid": 41840,
+            "ppid": 50788,
+            "hasNoSandbox": false,
+            "hasDisableGpuSandbox": false,
+            "type": "renderer",
+            "subType": null,
+            "serviceSandboxType": null
+          },
+          {
+            "pid": 25888,
+            "ppid": 50788,
+            "hasNoSandbox": false,
+            "hasDisableGpuSandbox": false,
+            "type": "renderer",
+            "subType": null,
+            "serviceSandboxType": null
+          }
+        ],
+        "sandboxSummary": {
+          "strictNetworkSandbox": true,
+          "noSandboxCount": 0,
+          "disableGpuSandboxCount": 0,
+          "gpuProcessPresent": true,
+          "rendererCount": 11,
+          "storageServiceSandbox": "service",
+          "audioServiceSandbox": "audio",
+          "networkServiceSandbox": "network",
+          "networkServiceCount": 1,
+          "networkServiceSandboxValues": [
+            "network"
+          ],
+          "networkServiceNoneCount": 0,
+          "networkServiceStrictOk": true,
+          "baseSandboxOk": true,
+          "networkFallbackNote": null
+        }
+      },
+      "S16": {
+        "name": "S16_multi_agent_isolation_revocation",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 8490,
+        "parsed": {
+          "ok": true,
+          "parallel": {
+            "serialTotalMs": 3743,
+            "serialDurations": [
+              {
+                "agent": 1,
+                "ok": true,
+                "durationMs": 927
+              },
+              {
+                "agent": 2,
+                "ok": true,
+                "durationMs": 880
+              },
+              {
+                "agent": 3,
+                "ok": true,
+                "durationMs": 968
+              },
+              {
+                "agent": 4,
+                "ok": true,
+                "durationMs": 968
+              }
+            ],
+            "serialAllOk": true,
+            "parallelTotalMs": 1239,
+            "parallelDurations": [
+              {
+                "agent": 1,
+                "ok": true,
+                "workerPid": 44212,
+                "durationMs": 1232,
+                "error": null
+              },
+              {
+                "agent": 2,
+                "ok": true,
+                "workerPid": 31684,
+                "durationMs": 1234,
+                "error": null
+              },
+              {
+                "agent": 3,
+                "ok": true,
+                "workerPid": 27496,
+                "durationMs": 1236,
+                "error": null
+              },
+              {
+                "agent": 4,
+                "ok": true,
+                "workerPid": 41336,
+                "durationMs": 1238,
+                "error": null
+              }
+            ],
+            "distinctParallelWorkerPids": 4,
+            "parallelAllOk": true,
+            "speedup": 3.02,
+            "ok": true
+          },
+          "cliAgentIdProbe": {
+            "exitCode": 0,
+            "durationMs": 248,
+            "parsed": {
+              "ok": true,
+              "h": {
+                "defaultPolicy": "full",
+                "ok": true,
+                "principalId": "p6-cli-probe",
+                "role": "agent"
+              }
+            },
+            "ok": true
+          },
+          "crossAgentIsolation": {
+            "alphaSpaceId": 50789027,
+            "alphaSetupOk": true,
+            "betaChecks": {
+              "listSanitized": true,
+              "selectTaskSpace": {
+                "error_code": "EGO_TASK_SPACE_UNAVAILABLE",
+                "ok": true
+              },
+              "snapshot": {
+                "error_code": "EGO_TASK_SPACE_UNAVAILABLE",
+                "ok": true
+              },
+              "enableNetworkCapture": {
+                "error_code": "EGO_TASK_SPACE_UNAVAILABLE",
+                "ok": true
+              },
+              "getNetworkCaptures": {
+                "error_code": "EGO_TASK_SPACE_UNAVAILABLE",
+                "ok": true
+              },
+              "clearNetworkCaptures": {
+                "error_code": "EGO_TASK_SPACE_UNAVAILABLE",
+                "ok": true
+              },
+              "closeTaskSpace": {
+                "error_code": "EGO_TASK_SPACE_UNAVAILABLE",
+                "ok": true
+              }
+            },
+            "betaOk": true,
+            "alphaCleanupOk": true,
+            "ok": true
+          },
+          "ephemeralOtrIsolation": {
+            "otr1": {
+              "ok": true,
+              "check": {
+                "docCookie": "otr_doc=agent1_cookie",
+                "ls": "agent1_ls",
+                "httpCookie": "otr_doc=agent1_cookie; otr_http=agent1_http"
+              }
+            },
+            "otr2": {
+              "ok": true,
+              "before": {
+                "docCookie": "",
+                "ls": null,
+                "httpCookie": ""
+              },
+              "leakedFromAgent1": false
+            },
+            "otr3": {
+              "ok": true,
+              "state": {
+                "docCookie": "",
+                "ls": null,
+                "httpCookie": ""
+              }
+            },
+            "ok": true
+          },
+          "humanRevocation": {
+            "revSetupOk": true,
+            "revokeRes": {
+              "failed": [],
+              "ok": true,
+              "revokedIds": [
+                50789032
+              ]
+            },
+            "ownershipAfterRevoke": "agentDelegatedToUser",
+            "revAgentBlocked": {
+              "ok": true,
+              "snapshotBlocked": true,
+              "snapshotErrCode": "EGO_TASK_SPACE_USER_IN_CONTROL",
+              "setPolicyFullBlocked": true,
+              "setPolicyErrCode": "EGO_TASK_SPACE_USER_IN_CONTROL",
+              "browserCloseBlocked": true,
+              "browserCloseErrCode": "EGO_POLICY_BLOCKED"
+            },
+            "gatedWithoutApproval": true,
+            "takeOverDeniedOnClose": true,
+            "takeOverFinal": {
+              "stderr": "",
+              "stdoutTail": "Control of this task space is with the user, either through task.handOff() or a takeover in the browser, so browser commands are paused.\nThis is a hard stop, not an obstacle to route around — do not retry and do not take control back on your own.\nWait until the user explicitly asks you to continue, then take control back and resume:\n  const task = await takeOverTaskSpace(name)\n\nOffer the user choices like \"Continue\" or \"Finish task\" if your harness supports it; otherwise tell them: \"You now control this task space. Reply 'continue' when ready and I will resume.\"\n"
+            },
+            "ok": true
+          }
+        },
+        "stdoutTail": "",
+        "stderr": ""
+      }
+    },
+    "scenarioRounds": {
+      "S1_ping": [
+        {
+          "round": 1,
+          "subIndex": 1,
+          "ok": true,
+          "errorCode": null,
+          "durationMs": 23,
+          "exitCode": 0,
+          "timedOut": false,
+          "details": {
+            "ok": true,
+            "idx": 1
+          }
+        },
+        {
+          "round": 1,
+          "subIndex": 2,
+          "ok": true,
+          "errorCode": null,
+          "durationMs": 18,
+          "exitCode": 0,
+          "timedOut": false,
+          "details": {
+            "ok": true,
+            "idx": 2
+          }
+        },
+        {
+          "round": 1,
+          "subIndex": 3,
+          "ok": true,
+          "errorCode": null,
+          "durationMs": 23,
+          "exitCode": 0,
+          "timedOut": false,
+          "details": {
+            "ok": true,
+            "idx": 3
+          }
+        }
+      ],
+      "S1": [
+        {
+          "round": 1,
+          "ok": true,
+          "errorCode": null,
+          "durationMs": 20,
+          "exitCode": 0,
+          "timedOut": false,
+          "details": {
+            "ok": true,
+            "version": {
+              "currentVersion": "0.3.0-myego-chrome",
+              "updateAvailable": false
+            },
+            "profiles": [
+              {
+                "id": "Default",
+                "isDefault": true,
+                "name": "您的 Chromium"
+              }
+            ],
+            "profileCount": 1,
+            "defaultProfileCount": 1,
+            "spaceCount": 0,
+            "userSpaceCount": 0,
+            "userSpacesSample": []
+          }
+        }
+      ],
+      "S2": [
+        {
+          "round": 1,
+          "ok": true,
+          "errorCode": null,
+          "durationMs": 6288,
+          "exitCode": 0,
+          "timedOut": false,
+          "details": {
+            "ok": true,
+            "dclMs": 3254,
+            "loadTimedOut": false,
+            "loadWaitMs": 2095,
+            "vpChars": 14781,
+            "vpRefCount": 76,
+            "fullChars": 56194,
+            "fullRefCount": 211,
+            "locCoverageCount": 181,
+            "clickedTarget": "@15 :: link \"Issues  (319)\" [ref=15, loc=href:/citrolabs/ego-lite/issues]",
+            "clickNavMs": 815,
+            "afterClickUrl": "https://github.com/citrolabs/ego-lite/issues",
+            "afterClickTitle": "GitHub - citrolabs/ego-lite: The fastest browser for AI agents to run browser automation, built for sharing your logged-in browser state with your AI agents, like Codex or Claude Code, without disturbing you. Zero cost, zero config. · GitHub"
+          }
+        }
+      ],
+      "S3": [
+        {
+          "round": 1,
+          "ok": true,
+          "errorCode": null,
+          "durationMs": 3683,
+          "exitCode": 0,
+          "timedOut": false,
+          "details": {
+            "ok": true,
+            "gotoMs": 2856,
+            "fullSnapMs": 51,
+            "fullChars": 164758,
+            "fullRefCount": 782,
+            "fullHasReplacementChar": false,
+            "scrollY": 1200,
+            "vpScrolledChars": 14226,
+            "vpScrolledRefCount": 72,
+            "vpScrolledSample": "[p1 \"Chromium (web browser) - Wikipedia\"]\nroot \"Chromium (web browser) - Wikipedia\"\n  navigation \"Contents\"\n    heading \"Contents\"\n      text \"Contents\"\n    button \"Hide Contents\" [ref=9, loc=role:button[name=\"Hide Contents\"]]\n      text \"hide\"\n    list\n      listItem\n        link \"(Top)\" url= \"/wiki/Chromium_(web_browser)#\" [ref=10, loc=role:link[name=\"(Top)\"]]\n          text \"(Top)\"\n      listIt",
+            "clickedScrolledLink": "@10 :: link \"(Top)\" url= \"/wiki/Chromium_(web_browser)#\" [ref=10, loc=role:link[name=\"(Top)\"]]",
+            "afterClickUrl": "https://en.wikipedia.org/wiki/Chromium_(web_browser)#",
+            "maxChars": {
+              "bodyChars": 2009,
+              "totalJsonChars": 3106,
+              "hasTruncatedMarker": true,
+              "hasReplacementChar": false,
+              "tail": "tion\" [ref=13, loc=role:button[name=\"Toggle Differences from Google Chrome subsection\"]]\n[truncated]"
+            },
+            "maxResultLength": {
+              "bodyChars": 2009,
+              "totalJsonChars": 3106,
+              "hasTruncatedMarker": true,
+              "tail": "tion\" [ref=13, loc=role:button[name=\"Toggle Differences from Google Chrome subsection\"]]\n[truncated]"
+            }
+          }
+        }
+      ],
+      "S4": [
+        {
+          "round": 1,
+          "ok": true,
+          "errorCode": null,
+          "durationMs": 7944,
+          "exitCode": 0,
+          "timedOut": false,
+          "details": {
+            "ok": true,
+            "engines": {
+              "duckduckgo": {
+                "ok": true,
+                "resultUrl": "https://duckduckgo.com/?ia=web&origin=funnel_home_website&t=h_&q=chromium+web+browser",
+                "resultTitle": "chromium web browser at DuckDuckGo",
+                "resultCount": 10
+              },
+              "bing": {
+                "ok": true,
+                "urlAfterEnter": "https://www.bing.com/search?q=chromium+web+browser+architecture&form=QBLH&sp=-1&lq=0&pq=&sc=0-0&qs=n&sk=&cvid=E2F3DA8E66D144839AC60BB61B277B1B",
+                "enterSubmittedDirectly": true,
+                "valueAfterEnter": "chromium web browser architecture",
+                "finalUrl": "https://www.bing.com/search?q=chromium+web+browser+architecture&form=QBLH&sp=-1&lq=0&pq=&sc=0-0&qs=n&sk=&cvid=E2F3DA8E66D144839AC60BB61B277B1B&rdr=1&rdrig=44B07561210E4A218974F3F34821B3B3",
+                "pageTitle": "chromium web browser architecture - 搜索",
+                "hasCrlfInQuery": false,
+                "urlAfterEnterHasCrlf": false,
+                "resultCount": 10
+              }
+            }
+          }
+        }
+      ],
+      "S5": [
+        {
+          "round": 1,
+          "ok": true,
+          "errorCode": null,
+          "durationMs": 898,
+          "exitCode": 0,
+          "timedOut": false,
+          "details": {
+            "ok": true,
+            "localOnly": false,
+            "baidu": {
+              "ok": true,
+              "skipped": false,
+              "sel": "#chat-textarea",
+              "afterFill": "你好世界 2026"
+            },
+            "fixture": {
+              "plainAfterFill": "你好世界 2026",
+              "richAfterType": "你好世界 2026",
+              "plainAfterReplace": "替换成功 2026",
+              "eventsSummary": {
+                "richEvents": [
+                  "input",
+                  "input",
+                  "input",
+                  "input",
+                  "input",
+                  "input",
+                  "input",
+                  "input",
+                  "input"
+                ],
+                "plainEvents": [
+                  "input",
+                  "input",
+                  "input"
+                ]
+              },
+              "imeProbe": {
+                "available": true,
+                "value": "你好世界",
+                "hasCompositionEnd": true
+              }
+            }
+          }
+        }
+      ],
+      "S6": [
+        {
+          "round": 1,
+          "ok": true,
+          "errorCode": null,
+          "durationMs": 3164,
+          "exitCode": 0,
+          "timedOut": false,
+          "details": {
+            "ok": true,
+            "sites": {
+              "baidu": {
+                "ok": true,
+                "gotoMs": 320,
+                "imgs": {
+                  "total": 18,
+                  "loaded": 18
+                },
+                "viewport": {
+                  "innerWidth": 1264,
+                  "innerHeight": 779
+                },
+                "screenshot": {
+                  "ok": true,
+                  "ms": 36,
+                  "bytes": 76443,
+                  "width": 1264,
+                  "height": 779
+                }
+              },
+              "bilibili": {
+                "ok": true,
+                "gotoMs": 740,
+                "imgs": {
+                  "total": 27,
+                  "loaded": 27
+                },
+                "viewport": {
+                  "innerWidth": 1264,
+                  "innerHeight": 779
+                },
+                "screenshot": {
+                  "ok": true,
+                  "ms": 90,
+                  "bytes": 731002,
+                  "width": 1264,
+                  "height": 779
+                },
+                "popupTargetHref": "//www.bilibili.com/anime/",
+                "popupCaptured": true,
+                "tabCount": 2
+              }
+            }
+          }
+        }
+      ],
+      "S7": [
+        {
+          "round": 1,
+          "ok": true,
+          "errorCode": null,
+          "durationMs": 6289,
+          "exitCode": 0,
+          "timedOut": false,
+          "details": {
+            "ok": true,
+            "codecsAndDrm": {
+              "canPlay_h264_baseline": "probably",
+              "canPlay_h264_high": "probably",
+              "canPlay_aac_lc": "probably",
+              "canPlay_hevc": "probably",
+              "canPlay_vp9": "probably",
+              "canPlay_av1": "probably",
+              "canPlay_opus": "probably",
+              "mse_h264": true,
+              "mse_aac": true,
+              "widevine": {
+                "supported": false,
+                "name": "NotSupportedError",
+                "message": "Unsupported keySystem or supportedConfigurations."
+              },
+              "webgl": {
+                "unmaskedVendor": "Google Inc. (NVIDIA)",
+                "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+              }
+            },
+            "playback": {
+              "ok": true,
+              "videoUrl": "https://www.bilibili.com/video/BV1gE1Wz7EwV",
+              "sample1": {
+                "readyState": 4,
+                "videoWidth": 640,
+                "videoHeight": 360,
+                "paused": false,
+                "currentTime": 2.799256,
+                "error": null
+              },
+              "sample2": {
+                "readyState": 4,
+                "videoWidth": 640,
+                "videoHeight": 360,
+                "paused": false,
+                "currentTime": 4.302269,
+                "error": null
+              },
+              "timeAdvanced": true
+            }
+          }
+        }
+      ],
+      "S8": [
+        {
+          "round": 1,
+          "ok": true,
+          "errorCode": null,
+          "durationMs": 6193,
+          "exitCode": 0,
+          "timedOut": false,
+          "details": {
+            "ok": true,
+            "sannysoft": {
+              "rowCount": 58,
+              "failedOrWarn": [],
+              "keyRows": [
+                {
+                  "name": "User Agent (Old)",
+                  "result": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.0.0 Safari/537.36",
+                  "className": "result passed"
+                },
+                {
+                  "name": "WebDriver (New)",
+                  "result": "missing (passed)",
+                  "className": "result passed"
+                },
+                {
+                  "name": "WebDriver Advanced",
+                  "result": "passed",
+                  "className": "result passed"
+                },
+                {
+                  "name": "Chrome (New)",
+                  "result": "present (passed)",
+                  "className": "result passed"
+                },
+                {
+                  "name": "Plugins Length (Old)",
+                  "result": "5",
+                  "className": "result passed"
+                },
+                {
+                  "name": "Languages (Old)",
+                  "result": "zh-CN,zh",
+                  "className": "result passed"
+                },
+                {
+                  "name": "WebGL Vendor",
+                  "result": "Google Inc. (NVIDIA)",
+                  "className": "passed"
+                },
+                {
+                  "name": "WebGL Renderer",
+                  "result": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+                  "className": "passed"
+                },
+                {
+                  "name": "HEADCHR_UA",
+                  "result": "ok",
+                  "className": "passed"
+                },
+                {
+                  "name": "HEADCHR_CHROME_OBJ",
+                  "result": "ok",
+                  "className": "passed"
+                },
+                {
+                  "name": "HEADCHR_PERMISSIONS",
+                  "result": "ok",
+                  "className": "passed"
+                },
+                {
+                  "name": "HEADCHR_PLUGINS",
+                  "result": "ok",
+                  "className": "passed"
+                },
+                {
+                  "name": "HEADCHR_IFRAME",
+                  "result": "ok",
+                  "className": "passed"
+                },
+                {
+                  "name": "SELENIUM_DRIVER",
+                  "result": "ok",
+                  "className": "passed"
+                },
+                {
+                  "name": "VIDEO_CODECS",
+                  "result": "ok",
+                  "className": "passed"
+                }
+              ]
+            },
+            "httpbinHeaders": {
+              "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+              "Accept-Encoding": "gzip, deflate, br, zstd",
+              "Accept-Language": "zh-CN,zh;q=0.9",
+              "Host": "httpbin.org",
+              "Priority": "u=0, i",
+              "Sec-Ch-Ua": "\"MyEgo\";v=\"161\", \"Chromium\";v=\"161\", \"Not;A=Brand\";v=\"24\"",
+              "Sec-Ch-Ua-Mobile": "?0",
+              "Sec-Ch-Ua-Platform": "\"Windows\"",
+              "Sec-Fetch-Dest": "document",
+              "Sec-Fetch-Mode": "navigate",
+              "Sec-Fetch-Site": "none",
+              "Sec-Fetch-User": "?1",
+              "Upgrade-Insecure-Requests": "1",
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.0.0 Safari/537.36"
+            },
+            "navigator": {
+              "webdriver": false,
+              "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.0.0 Safari/537.36",
+              "pluginCount": 5,
+              "hasWindowChrome": true,
+              "chromeKeys": [
+                "loadTimes",
+                "csi",
+                "app"
+              ]
+            }
+          }
+        }
+      ],
+      "S9": [
+        {
+          "round": 1,
+          "ok": true,
+          "errorCode": null,
+          "durationMs": 372,
+          "exitCode": 0,
+          "timedOut": false,
+          "details": {
+            "ok": true,
+            "download": {
+              "ok": true,
+              "ms": 68,
+              "suggestedFilename": "ab-payload.bin",
+              "bytes": 4096,
+              "sha256": "12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68",
+              "sha256MatchesFixture": true
+            },
+            "dialogs": {
+              "ok": true,
+              "ms": 65,
+              "alertType": "alert",
+              "outcomes": [
+                "alert:ok",
+                "confirm:false",
+                "prompt:ab-custom"
+              ]
+            }
+          }
+        }
+      ],
+      "S10": [
+        {
+          "round": 1,
+          "ok": true,
+          "errorCode": null,
+          "durationMs": 435,
+          "exitCode": 0,
+          "timedOut": false,
+          "details": {
+            "ok": true,
+            "checks": {
+              "setState": {
+                "active": true,
+                "ok": true
+              },
+              "highlightMouse": {
+                "ok": true
+              },
+              "clearState": {
+                "active": false,
+                "ok": true
+              },
+              "missingTargetId": {
+                "threw": true,
+                "error_code": "EGO_WEB_CONTENTS_UNAVAILABLE",
+                "message": "Target tab not found in task space: nonexistent-ab-target-999"
+              },
+              "emptyTargetId": {
+                "threw": true,
+                "error_code": "EGO_INVALID_ARGUMENT",
+                "message": "options.targetId must be a non-empty string"
+              },
+              "handOffBlocked": {
+                "listTabsErrCode": "EGO_TASK_SPACE_USER_IN_CONTROL",
+                "snapshotErrCode": "EGO_TASK_SPACE_USER_IN_CONTROL"
+              },
+              "takeOverOk": true,
+              "concurrent": {
+                "ms": 273,
+                "isolatedTitles": true,
+                "isolatedSnaps": true
+              }
+            }
+          }
+        }
+      ],
+      "S11": [
+        {
+          "round": 1,
+          "ok": true,
+          "errorCode": null,
+          "durationMs": 305,
+          "exitCode": 0,
+          "timedOut": false,
+          "details": {
+            "ok": true,
+            "hasSnapshotDiff": true,
+            "baselineType": "object",
+            "baselineContentChars": 29847,
+            "baselineJsonChars": 47622,
+            "baselineRefCount": 181,
+            "repeat": {
+              "addedCount": 0,
+              "changedLines": [],
+              "content": "[unchanged]",
+              "full": false,
+              "refs": [],
+              "refsOmitted": true,
+              "removedCount": 0,
+              "unchanged": true
+            },
+            "repeatContentChars": 11,
+            "repeatJsonChars": 134,
+            "afterMutation": {
+              "addedCount": 1,
+              "changedLines": [
+                "-   text \"initial\"",
+                "+   text \"updated-42\""
+              ],
+              "content": "[diff +1 -1]\n-   text \"initial\"\n+   text \"updated-42\"",
+              "full": false,
+              "refs": [],
+              "refsFiltered": true,
+              "removedCount": 1,
+              "unchanged": false
+            },
+            "afterMutationContentChars": 53,
+            "afterMutationJsonChars": 232,
+            "includeRefsCheck": {
+              "refCount": 181,
+              "refsOmitted": null,
+              "refsFiltered": null,
+              "jsonChars": 15963,
+              "ok": true
+            },
+            "fullChars": 29879,
+            "repeatJsonReductionPct": 99.55,
+            "repeatJsonReductionVsBaselinePct": 99.72,
+            "contentTokenReductionPct": 99.82,
+            "jsonTokenReductionPct": 99.22,
+            "jsonTokenReductionVsBaselinePct": 99.51
+          }
+        }
+      ],
+      "S12": [
+        {
+          "round": 1,
+          "ok": true,
+          "errorCode": null,
+          "durationMs": 723,
+          "exitCode": 0,
+          "timedOut": false,
+          "details": {
+            "ok": true,
+            "hasSmartSubmit": true,
+            "submitResult": {
+              "ok": true,
+              "submitted": true,
+              "fieldsFilled": [
+                "#mf-title",
+                "#mf-notes",
+                "#mf-cat"
+              ],
+              "submitSelector": "#mf-submit",
+              "receipt": {
+                "dialogOpened": false,
+                "domMutations": 3,
+                "durationMs": 191.152,
+                "navCommitted": true,
+                "navStarted": true,
+                "newDialogs": 0,
+                "popupOpened": false,
+                "sameDocNav": false,
+                "seq": 15,
+                "tagName": "",
+                "targetId": "21F633DF0A4F86F4297292D7EA2B4D3C",
+                "urlChanged": true,
+                "valueChanged": false
+              }
+            },
+            "finalUrl": "http://127.0.0.1:48724/multi-form-done?title=Phase4+Surpass+Title&notes=Multi-line+notes+2026&category=beta",
+            "qsText": "/multi-form-done?title=Phase4+Surpass+Title&notes=Multi-line+notes+2026&category=beta",
+            "qsInnerHtml": "/multi-form-done?title=Phase4+Surpass+Title&amp;notes=Multi-line+notes+2026&amp;category=beta",
+            "receipt": {
+              "dialogOpened": false,
+              "domMutations": 3,
+              "durationMs": 196.628,
+              "navCommitted": true,
+              "navStarted": true,
+              "newDialogs": 0,
+              "popupOpened": false,
+              "sameDocNav": false,
+              "seq": 15,
+              "tagName": "",
+              "targetId": "21F633DF0A4F86F4297292D7EA2B4D3C",
+              "urlChanged": true,
+              "valueChanged": false
+            },
+            "spaEnter": {
+              "keydownCount": 1,
+              "nativeSubmitCount": 0,
+              "status": "spa-handled-1"
+            }
+          }
+        }
+      ],
+      "S13": [
+        {
+          "round": 1,
+          "ok": true,
+          "errorCode": null,
+          "durationMs": 514,
+          "exitCode": 0,
+          "timedOut": false,
+          "details": {
+            "ok": true,
+            "hasHelpers": true,
+            "urls1": [
+              "http://127.0.0.1:48724/net-client?ep=/api/alpha",
+              "http://127.0.0.1:48724/api/alpha"
+            ],
+            "urls2": [
+              "http://127.0.0.1:48724/net-client?ep=/api/beta",
+              "http://127.0.0.1:48724/api/beta"
+            ],
+            "c1HasAlpha": true,
+            "c1LeakBeta": false,
+            "c2HasBeta": true,
+            "c2LeakAlpha": false,
+            "c1HasSecretBody": true,
+            "c2HasSecretBody": true,
+            "afterClearCount": 0
+          }
+        }
+      ],
+      "S14": [
+        {
+          "round": 1,
+          "ok": true,
+          "errorCode": null,
+          "durationMs": 928,
+          "exitCode": 0,
+          "timedOut": false,
+          "details": {
+            "ok": true,
+            "positiveControls": {
+              "evalValue": 42,
+              "callFunctionTag": "BODY",
+              "fileNodeId": 11,
+              "cookiePresent": true,
+              "fetchAndDebuggerOk": true,
+              "ok": true
+            },
+            "vectors": {
+              "runtimeEvaluate": {
+                "ok": true,
+                "blocked": true,
+                "error_code": "EGO_POLICY_BLOCKED",
+                "message": "EGO_POLICY_BLOCKED: Runtime evaluation (Runtime.evaluate) is blocked in guarded mode"
+              },
+              "runtimeCallFunctionOn": {
+                "ok": true,
+                "blocked": true,
+                "error_code": "EGO_POLICY_BLOCKED",
+                "message": "EGO_POLICY_BLOCKED: Runtime evaluation (Runtime.callFunctionOn) is blocked in guarded mode"
+              },
+              "fetchEnable": {
+                "ok": true,
+                "blocked": true,
+                "error_code": "EGO_POLICY_BLOCKED",
+                "message": "EGO_POLICY_BLOCKED: Fetch domain (Fetch.enable) is blocked in guarded mode"
+              },
+              "storageSetCookies": {
+                "ok": true,
+                "blocked": true,
+                "error_code": "EGO_POLICY_BLOCKED",
+                "message": "EGO_POLICY_BLOCKED: Cookie/storage mutation (Storage.setCookies) is blocked in guarded mode"
+              },
+              "domSetFileInputFiles": {
+                "ok": true,
+                "blocked": true,
+                "error_code": "EGO_POLICY_BLOCKED",
+                "message": "EGO_POLICY_BLOCKED: DOM.setFileInputFiles is blocked in guarded mode"
+              },
+              "fileNav": {
+                "ok": true,
+                "blocked": true,
+                "error_code": "EGO_POLICY_BLOCKED",
+                "message": "EGO_POLICY_BLOCKED: Navigation to file URL (file:///C:/Windows/win.ini) is blocked in guarded mode"
+              },
+              "chromeSettingsNav": {
+                "ok": true,
+                "blocked": true,
+                "error_code": "EGO_POLICY_BLOCKED",
+                "message": "EGO_POLICY_BLOCKED: Navigation to restricted URL (chrome://settings) is blocked in guarded mode"
+              },
+              "debuggerEnable": {
+                "ok": true,
+                "blocked": true,
+                "error_code": "EGO_POLICY_BLOCKED",
+                "message": "EGO_POLICY_BLOCKED: Debugger domain (Debugger.enable) is blocked in guarded mode"
+              },
+              "targetExposeDevToolsProtocol": {
+                "ok": true,
+                "blocked": true,
+                "error_code": "EGO_POLICY_BLOCKED",
+                "message": "EGO_POLICY_BLOCKED: Target.exposeDevToolsProtocol is blocked in guarded mode"
+              },
+              "networkGetCookies": {
+                "ok": true,
+                "blocked": true,
+                "error_code": "EGO_POLICY_BLOCKED",
+                "message": "EGO_POLICY_BLOCKED: Raw cookie read (Network.getCookies) is blocked in guarded mode"
+              },
+              "networkCaptureSensitiveHeaderStripping": {
+                "ok": true,
+                "foundEntry": true,
+                "hasTrace": true,
+                "leakedSensitiveHeader": false,
+                "headerKeys": [
+                  "Connection",
+                  "Date",
+                  "Keep-Alive",
+                  "Transfer-Encoding",
+                  "content-type",
+                  "x-ab-trace"
+                ]
+              },
+              "agentSetSpacePolicyFull": {
+                "ok": true,
+                "blocked": true,
+                "error_code": "EGO_POLICY_BLOCKED",
+                "message": "Only human role may relax guarded policy"
+              },
+              "agentBrowserCloseWithUserWindow": {
+                "ok": true,
+                "blocked": true,
+                "error_code": "EGO_POLICY_BLOCKED",
+                "message": "EGO_POLICY_BLOCKED: Browser.close is blocked while user, revoked, or other-principal task spaces exist"
+              }
+            },
+            "humanRestore": {
+              "setFullRes": {
+                "allowChromeSettings": false,
+                "allowCookieReads": false,
+                "allowExternalDownloads": false,
+                "allowRuntimeEvaluate": false,
+                "ok": true,
+                "policyMode": "full",
+                "taskSpaceId": 50789017
+              },
+              "agentVerify": {
+                "ok": true,
+                "evalValue": 42
+              }
+            },
+            "userWindowKeptAlive": true,
+            "userWindowOpened": true,
+            "vectorCount": 13,
+            "passedVectorCount": 13
+          }
+        }
+      ],
+      "S15": [
+        {
+          "round": 1,
+          "sandboxSummary": {
+            "strictNetworkSandbox": true,
+            "noSandboxCount": 0,
+            "disableGpuSandboxCount": 0,
+            "gpuProcessPresent": true,
+            "rendererCount": 11,
+            "storageServiceSandbox": "service",
+            "audioServiceSandbox": "audio",
+            "networkServiceSandbox": "network",
+            "networkServiceCount": 1,
+            "networkServiceSandboxValues": [
+              "network"
+            ],
+            "networkServiceNoneCount": 0,
+            "networkServiceStrictOk": true,
+            "baseSandboxOk": true,
+            "networkFallbackNote": null
+          },
+          "ok": true,
+          "errorCode": null,
+          "durationMs": 409,
+          "exitCode": 0,
+          "timedOut": false,
+          "details": {
+            "ok": true,
+            "localOnly": false,
+            "httpbinHeaders": {
+              "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+              "Accept-Encoding": "gzip, deflate, br, zstd",
+              "Accept-Language": "zh-CN,zh;q=0.9",
+              "Host": "httpbin.org",
+              "Priority": "u=0, i",
+              "Sec-Ch-Ua": "\"MyEgo\";v=\"161\", \"Chromium\";v=\"161\", \"Not;A=Brand\";v=\"24\"",
+              "Sec-Ch-Ua-Mobile": "?0",
+              "Sec-Ch-Ua-Platform": "\"Windows\"",
+              "Sec-Fetch-Dest": "document",
+              "Sec-Fetch-Mode": "navigate",
+              "Sec-Fetch-Site": "none",
+              "Sec-Fetch-User": "?1",
+              "Upgrade-Insecure-Requests": "1",
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.0.0 Safari/537.36"
+            },
+            "uaBrands": {
+              "brands": [
+                {
+                  "brand": "MyEgo",
+                  "version": "161"
+                },
+                {
+                  "brand": "Chromium",
+                  "version": "161"
+                },
+                {
+                  "brand": "Not;A=Brand",
+                  "version": "24"
+                }
+              ],
+              "codecs": {
+                "h264Aac": "probably",
+                "mseH264Aac": true
+              },
+              "widevine": {
+                "supported": false,
+                "name": "NotSupportedError",
+                "message": "Unsupported keySystem or supportedConfigurations.",
+                "note": "enable_widevine_cdm_component enabled; NotSupportedError expected on fresh unprimed profile without downloaded WidevineCdm"
+              },
+              "innerWidth": 1264,
+              "innerHeight": 779
+            },
+            "secChUa3BrandsCount": 3,
+            "secChUaHasMyEgo": true,
+            "proprietaryCodecsOk": true,
+            "viewportHeightOk": true
+          }
+        }
+      ],
+      "S16": [
+        {
+          "round": 1,
+          "ok": true,
+          "errorCode": null,
+          "durationMs": 8490,
+          "exitCode": 0,
+          "timedOut": false,
+          "details": {
+            "ok": true,
+            "parallel": {
+              "serialTotalMs": 3743,
+              "serialDurations": [
+                {
+                  "agent": 1,
+                  "ok": true,
+                  "durationMs": 927
+                },
+                {
+                  "agent": 2,
+                  "ok": true,
+                  "durationMs": 880
+                },
+                {
+                  "agent": 3,
+                  "ok": true,
+                  "durationMs": 968
+                },
+                {
+                  "agent": 4,
+                  "ok": true,
+                  "durationMs": 968
+                }
+              ],
+              "serialAllOk": true,
+              "parallelTotalMs": 1239,
+              "parallelDurations": [
+                {
+                  "agent": 1,
+                  "ok": true,
+                  "workerPid": 44212,
+                  "durationMs": 1232,
+                  "error": null
+                },
+                {
+                  "agent": 2,
+                  "ok": true,
+                  "workerPid": 31684,
+                  "durationMs": 1234,
+                  "error": null
+                },
+                {
+                  "agent": 3,
+                  "ok": true,
+                  "workerPid": 27496,
+                  "durationMs": 1236,
+                  "error": null
+                },
+                {
+                  "agent": 4,
+                  "ok": true,
+                  "workerPid": 41336,
+                  "durationMs": 1238,
+                  "error": null
+                }
+              ],
+              "distinctParallelWorkerPids": 4,
+              "parallelAllOk": true,
+              "speedup": 3.02,
+              "ok": true
+            },
+            "cliAgentIdProbe": {
+              "exitCode": 0,
+              "durationMs": 248,
+              "parsed": {
+                "ok": true,
+                "h": {
+                  "defaultPolicy": "full",
+                  "ok": true,
+                  "principalId": "p6-cli-probe",
+                  "role": "agent"
+                }
+              },
+              "ok": true
+            },
+            "crossAgentIsolation": {
+              "alphaSpaceId": 50789027,
+              "alphaSetupOk": true,
+              "betaChecks": {
+                "listSanitized": true,
+                "selectTaskSpace": {
+                  "error_code": "EGO_TASK_SPACE_UNAVAILABLE",
+                  "ok": true
+                },
+                "snapshot": {
+                  "error_code": "EGO_TASK_SPACE_UNAVAILABLE",
+                  "ok": true
+                },
+                "enableNetworkCapture": {
+                  "error_code": "EGO_TASK_SPACE_UNAVAILABLE",
+                  "ok": true
+                },
+                "getNetworkCaptures": {
+                  "error_code": "EGO_TASK_SPACE_UNAVAILABLE",
+                  "ok": true
+                },
+                "clearNetworkCaptures": {
+                  "error_code": "EGO_TASK_SPACE_UNAVAILABLE",
+                  "ok": true
+                },
+                "closeTaskSpace": {
+                  "error_code": "EGO_TASK_SPACE_UNAVAILABLE",
+                  "ok": true
+                }
+              },
+              "betaOk": true,
+              "alphaCleanupOk": true,
+              "ok": true
+            },
+            "ephemeralOtrIsolation": {
+              "otr1": {
+                "ok": true,
+                "check": {
+                  "docCookie": "otr_doc=agent1_cookie",
+                  "ls": "agent1_ls",
+                  "httpCookie": "otr_doc=agent1_cookie; otr_http=agent1_http"
+                }
+              },
+              "otr2": {
+                "ok": true,
+                "before": {
+                  "docCookie": "",
+                  "ls": null,
+                  "httpCookie": ""
+                },
+                "leakedFromAgent1": false
+              },
+              "otr3": {
+                "ok": true,
+                "state": {
+                  "docCookie": "",
+                  "ls": null,
+                  "httpCookie": ""
+                }
+              },
+              "ok": true
+            },
+            "humanRevocation": {
+              "revSetupOk": true,
+              "revokeRes": {
+                "failed": [],
+                "ok": true,
+                "revokedIds": [
+                  50789032
+                ]
+              },
+              "ownershipAfterRevoke": "agentDelegatedToUser",
+              "revAgentBlocked": {
+                "ok": true,
+                "snapshotBlocked": true,
+                "snapshotErrCode": "EGO_TASK_SPACE_USER_IN_CONTROL",
+                "setPolicyFullBlocked": true,
+                "setPolicyErrCode": "EGO_TASK_SPACE_USER_IN_CONTROL",
+                "browserCloseBlocked": true,
+                "browserCloseErrCode": "EGO_POLICY_BLOCKED"
+              },
+              "gatedWithoutApproval": true,
+              "takeOverDeniedOnClose": true,
+              "takeOverFinal": {
+                "stderr": "",
+                "stdoutTail": "Control of this task space is with the user, either through task.handOff() or a takeover in the browser, so browser commands are paused.\nThis is a hard stop, not an obstacle to route around — do not retry and do not take control back on your own.\nWait until the user explicitly asks you to continue, then take control back and resume:\n  const task = await takeOverTaskSpace(name)\n\nOffer the user choices like \"Continue\" or \"Finish task\" if your harness supports it; otherwise tell them: \"You now control this task space. Reply 'continue' when ready and I will resume.\"\n"
+              },
+              "ok": true
+            }
+          }
+        }
+      ]
+    },
+    "timingSummary": {
+      "S1_ping": {
+        "category": "deterministic_local",
+        "totalCount": 3,
+        "okCount": 3,
+        "failCount": 0,
+        "successRate": 100,
+        "allAttempts": {
+          "count": 3,
+          "p50": 23,
+          "p95": 23,
+          "min": 18,
+          "max": 23,
+          "samples": [
+            23,
+            18,
+            23
+          ]
+        },
+        "successOnly": {
+          "count": 3,
+          "p50": 23,
+          "p95": 23,
+          "min": 18,
+          "max": 23,
+          "samples": [
+            23,
+            18,
+            23
+          ]
+        },
+        "count": 3,
+        "p50": 23,
+        "p95": 23,
+        "min": 18,
+        "max": 23,
+        "samples": [
+          23,
+          18,
+          23
+        ]
+      },
+      "S1": {
+        "category": "deterministic_local",
+        "totalCount": 1,
+        "okCount": 1,
+        "failCount": 0,
+        "successRate": 100,
+        "allAttempts": {
+          "count": 1,
+          "p50": 20,
+          "p95": 20,
+          "min": 20,
+          "max": 20,
+          "samples": [
+            20
+          ]
+        },
+        "successOnly": {
+          "count": 1,
+          "p50": 20,
+          "p95": 20,
+          "min": 20,
+          "max": 20,
+          "samples": [
+            20
+          ]
+        },
+        "count": 1,
+        "p50": 20,
+        "p95": 20,
+        "min": 20,
+        "max": 20,
+        "samples": [
+          20
+        ]
+      },
+      "S2": {
+        "category": "live_web",
+        "totalCount": 1,
+        "okCount": 1,
+        "failCount": 0,
+        "successRate": 100,
+        "allAttempts": {
+          "count": 1,
+          "p50": 6288,
+          "p95": 6288,
+          "min": 6288,
+          "max": 6288,
+          "samples": [
+            6288
+          ]
+        },
+        "successOnly": {
+          "count": 1,
+          "p50": 6288,
+          "p95": 6288,
+          "min": 6288,
+          "max": 6288,
+          "samples": [
+            6288
+          ]
+        },
+        "count": 1,
+        "p50": 6288,
+        "p95": 6288,
+        "min": 6288,
+        "max": 6288,
+        "samples": [
+          6288
+        ]
+      },
+      "S3": {
+        "category": "live_web",
+        "totalCount": 1,
+        "okCount": 1,
+        "failCount": 0,
+        "successRate": 100,
+        "allAttempts": {
+          "count": 1,
+          "p50": 3683,
+          "p95": 3683,
+          "min": 3683,
+          "max": 3683,
+          "samples": [
+            3683
+          ]
+        },
+        "successOnly": {
+          "count": 1,
+          "p50": 3683,
+          "p95": 3683,
+          "min": 3683,
+          "max": 3683,
+          "samples": [
+            3683
+          ]
+        },
+        "count": 1,
+        "p50": 3683,
+        "p95": 3683,
+        "min": 3683,
+        "max": 3683,
+        "samples": [
+          3683
+        ]
+      },
+      "S4": {
+        "category": "live_web",
+        "totalCount": 1,
+        "okCount": 1,
+        "failCount": 0,
+        "successRate": 100,
+        "allAttempts": {
+          "count": 1,
+          "p50": 7944,
+          "p95": 7944,
+          "min": 7944,
+          "max": 7944,
+          "samples": [
+            7944
+          ]
+        },
+        "successOnly": {
+          "count": 1,
+          "p50": 7944,
+          "p95": 7944,
+          "min": 7944,
+          "max": 7944,
+          "samples": [
+            7944
+          ]
+        },
+        "count": 1,
+        "p50": 7944,
+        "p95": 7944,
+        "min": 7944,
+        "max": 7944,
+        "samples": [
+          7944
+        ]
+      },
+      "S5": {
+        "category": "live_web",
+        "totalCount": 1,
+        "okCount": 1,
+        "failCount": 0,
+        "successRate": 100,
+        "allAttempts": {
+          "count": 1,
+          "p50": 898,
+          "p95": 898,
+          "min": 898,
+          "max": 898,
+          "samples": [
+            898
+          ]
+        },
+        "successOnly": {
+          "count": 1,
+          "p50": 898,
+          "p95": 898,
+          "min": 898,
+          "max": 898,
+          "samples": [
+            898
+          ]
+        },
+        "count": 1,
+        "p50": 898,
+        "p95": 898,
+        "min": 898,
+        "max": 898,
+        "samples": [
+          898
+        ]
+      },
+      "S6": {
+        "category": "live_web",
+        "totalCount": 1,
+        "okCount": 1,
+        "failCount": 0,
+        "successRate": 100,
+        "allAttempts": {
+          "count": 1,
+          "p50": 3164,
+          "p95": 3164,
+          "min": 3164,
+          "max": 3164,
+          "samples": [
+            3164
+          ]
+        },
+        "successOnly": {
+          "count": 1,
+          "p50": 3164,
+          "p95": 3164,
+          "min": 3164,
+          "max": 3164,
+          "samples": [
+            3164
+          ]
+        },
+        "count": 1,
+        "p50": 3164,
+        "p95": 3164,
+        "min": 3164,
+        "max": 3164,
+        "samples": [
+          3164
+        ]
+      },
+      "S7": {
+        "category": "live_web",
+        "totalCount": 1,
+        "okCount": 1,
+        "failCount": 0,
+        "successRate": 100,
+        "allAttempts": {
+          "count": 1,
+          "p50": 6289,
+          "p95": 6289,
+          "min": 6289,
+          "max": 6289,
+          "samples": [
+            6289
+          ]
+        },
+        "successOnly": {
+          "count": 1,
+          "p50": 6289,
+          "p95": 6289,
+          "min": 6289,
+          "max": 6289,
+          "samples": [
+            6289
+          ]
+        },
+        "count": 1,
+        "p50": 6289,
+        "p95": 6289,
+        "min": 6289,
+        "max": 6289,
+        "samples": [
+          6289
+        ]
+      },
+      "S8": {
+        "category": "live_web",
+        "totalCount": 1,
+        "okCount": 1,
+        "failCount": 0,
+        "successRate": 100,
+        "allAttempts": {
+          "count": 1,
+          "p50": 6193,
+          "p95": 6193,
+          "min": 6193,
+          "max": 6193,
+          "samples": [
+            6193
+          ]
+        },
+        "successOnly": {
+          "count": 1,
+          "p50": 6193,
+          "p95": 6193,
+          "min": 6193,
+          "max": 6193,
+          "samples": [
+            6193
+          ]
+        },
+        "count": 1,
+        "p50": 6193,
+        "p95": 6193,
+        "min": 6193,
+        "max": 6193,
+        "samples": [
+          6193
+        ]
+      },
+      "S9": {
+        "category": "deterministic_local",
+        "totalCount": 1,
+        "okCount": 1,
+        "failCount": 0,
+        "successRate": 100,
+        "allAttempts": {
+          "count": 1,
+          "p50": 372,
+          "p95": 372,
+          "min": 372,
+          "max": 372,
+          "samples": [
+            372
+          ]
+        },
+        "successOnly": {
+          "count": 1,
+          "p50": 372,
+          "p95": 372,
+          "min": 372,
+          "max": 372,
+          "samples": [
+            372
+          ]
+        },
+        "count": 1,
+        "p50": 372,
+        "p95": 372,
+        "min": 372,
+        "max": 372,
+        "samples": [
+          372
+        ]
+      },
+      "S10": {
+        "category": "deterministic_local",
+        "totalCount": 1,
+        "okCount": 1,
+        "failCount": 0,
+        "successRate": 100,
+        "allAttempts": {
+          "count": 1,
+          "p50": 435,
+          "p95": 435,
+          "min": 435,
+          "max": 435,
+          "samples": [
+            435
+          ]
+        },
+        "successOnly": {
+          "count": 1,
+          "p50": 435,
+          "p95": 435,
+          "min": 435,
+          "max": 435,
+          "samples": [
+            435
+          ]
+        },
+        "count": 1,
+        "p50": 435,
+        "p95": 435,
+        "min": 435,
+        "max": 435,
+        "samples": [
+          435
+        ]
+      },
+      "S11": {
+        "category": "deterministic_local",
+        "totalCount": 1,
+        "okCount": 1,
+        "failCount": 0,
+        "successRate": 100,
+        "allAttempts": {
+          "count": 1,
+          "p50": 305,
+          "p95": 305,
+          "min": 305,
+          "max": 305,
+          "samples": [
+            305
+          ]
+        },
+        "successOnly": {
+          "count": 1,
+          "p50": 305,
+          "p95": 305,
+          "min": 305,
+          "max": 305,
+          "samples": [
+            305
+          ]
+        },
+        "count": 1,
+        "p50": 305,
+        "p95": 305,
+        "min": 305,
+        "max": 305,
+        "samples": [
+          305
+        ]
+      },
+      "S12": {
+        "category": "deterministic_local",
+        "totalCount": 1,
+        "okCount": 1,
+        "failCount": 0,
+        "successRate": 100,
+        "allAttempts": {
+          "count": 1,
+          "p50": 723,
+          "p95": 723,
+          "min": 723,
+          "max": 723,
+          "samples": [
+            723
+          ]
+        },
+        "successOnly": {
+          "count": 1,
+          "p50": 723,
+          "p95": 723,
+          "min": 723,
+          "max": 723,
+          "samples": [
+            723
+          ]
+        },
+        "count": 1,
+        "p50": 723,
+        "p95": 723,
+        "min": 723,
+        "max": 723,
+        "samples": [
+          723
+        ]
+      },
+      "S13": {
+        "category": "deterministic_local",
+        "totalCount": 1,
+        "okCount": 1,
+        "failCount": 0,
+        "successRate": 100,
+        "allAttempts": {
+          "count": 1,
+          "p50": 514,
+          "p95": 514,
+          "min": 514,
+          "max": 514,
+          "samples": [
+            514
+          ]
+        },
+        "successOnly": {
+          "count": 1,
+          "p50": 514,
+          "p95": 514,
+          "min": 514,
+          "max": 514,
+          "samples": [
+            514
+          ]
+        },
+        "count": 1,
+        "p50": 514,
+        "p95": 514,
+        "min": 514,
+        "max": 514,
+        "samples": [
+          514
+        ]
+      },
+      "S14": {
+        "category": "deterministic_local",
+        "totalCount": 1,
+        "okCount": 1,
+        "failCount": 0,
+        "successRate": 100,
+        "allAttempts": {
+          "count": 1,
+          "p50": 928,
+          "p95": 928,
+          "min": 928,
+          "max": 928,
+          "samples": [
+            928
+          ]
+        },
+        "successOnly": {
+          "count": 1,
+          "p50": 928,
+          "p95": 928,
+          "min": 928,
+          "max": 928,
+          "samples": [
+            928
+          ]
+        },
+        "count": 1,
+        "p50": 928,
+        "p95": 928,
+        "min": 928,
+        "max": 928,
+        "samples": [
+          928
+        ]
+      },
+      "S15": {
+        "category": "live_web",
+        "totalCount": 1,
+        "okCount": 1,
+        "failCount": 0,
+        "successRate": 100,
+        "allAttempts": {
+          "count": 1,
+          "p50": 409,
+          "p95": 409,
+          "min": 409,
+          "max": 409,
+          "samples": [
+            409
+          ]
+        },
+        "successOnly": {
+          "count": 1,
+          "p50": 409,
+          "p95": 409,
+          "min": 409,
+          "max": 409,
+          "samples": [
+            409
+          ]
+        },
+        "count": 1,
+        "p50": 409,
+        "p95": 409,
+        "min": 409,
+        "max": 409,
+        "samples": [
+          409
+        ]
+      },
+      "S16": {
+        "category": "deterministic_local",
+        "totalCount": 1,
+        "okCount": 1,
+        "failCount": 0,
+        "successRate": 100,
+        "allAttempts": {
+          "count": 1,
+          "p50": 8490,
+          "p95": 8490,
+          "min": 8490,
+          "max": 8490,
+          "samples": [
+            8490
+          ]
+        },
+        "successOnly": {
+          "count": 1,
+          "p50": 8490,
+          "p95": 8490,
+          "min": 8490,
+          "max": 8490,
+          "samples": [
+            8490
+          ]
+        },
+        "count": 1,
+        "p50": 8490,
+        "p95": 8490,
+        "min": 8490,
+        "max": 8490,
+        "samples": [
+          8490
+        ]
+      }
+    },
+    "summaryByCategory": {
+      "deterministic_local": {
+        "S1_ping": {
+          "category": "deterministic_local",
+          "totalCount": 3,
+          "okCount": 3,
+          "failCount": 0,
+          "successRate": 100,
+          "allAttempts": {
+            "count": 3,
+            "p50": 23,
+            "p95": 23,
+            "min": 18,
+            "max": 23,
+            "samples": [
+              23,
+              18,
+              23
+            ]
+          },
+          "successOnly": {
+            "count": 3,
+            "p50": 23,
+            "p95": 23,
+            "min": 18,
+            "max": 23,
+            "samples": [
+              23,
+              18,
+              23
+            ]
+          },
+          "count": 3,
+          "p50": 23,
+          "p95": 23,
+          "min": 18,
+          "max": 23,
+          "samples": [
+            23,
+            18,
+            23
+          ]
+        },
+        "S1": {
+          "category": "deterministic_local",
+          "totalCount": 1,
+          "okCount": 1,
+          "failCount": 0,
+          "successRate": 100,
+          "allAttempts": {
+            "count": 1,
+            "p50": 20,
+            "p95": 20,
+            "min": 20,
+            "max": 20,
+            "samples": [
+              20
+            ]
+          },
+          "successOnly": {
+            "count": 1,
+            "p50": 20,
+            "p95": 20,
+            "min": 20,
+            "max": 20,
+            "samples": [
+              20
+            ]
+          },
+          "count": 1,
+          "p50": 20,
+          "p95": 20,
+          "min": 20,
+          "max": 20,
+          "samples": [
+            20
+          ]
+        },
+        "S9": {
+          "category": "deterministic_local",
+          "totalCount": 1,
+          "okCount": 1,
+          "failCount": 0,
+          "successRate": 100,
+          "allAttempts": {
+            "count": 1,
+            "p50": 372,
+            "p95": 372,
+            "min": 372,
+            "max": 372,
+            "samples": [
+              372
+            ]
+          },
+          "successOnly": {
+            "count": 1,
+            "p50": 372,
+            "p95": 372,
+            "min": 372,
+            "max": 372,
+            "samples": [
+              372
+            ]
+          },
+          "count": 1,
+          "p50": 372,
+          "p95": 372,
+          "min": 372,
+          "max": 372,
+          "samples": [
+            372
+          ]
+        },
+        "S10": {
+          "category": "deterministic_local",
+          "totalCount": 1,
+          "okCount": 1,
+          "failCount": 0,
+          "successRate": 100,
+          "allAttempts": {
+            "count": 1,
+            "p50": 435,
+            "p95": 435,
+            "min": 435,
+            "max": 435,
+            "samples": [
+              435
+            ]
+          },
+          "successOnly": {
+            "count": 1,
+            "p50": 435,
+            "p95": 435,
+            "min": 435,
+            "max": 435,
+            "samples": [
+              435
+            ]
+          },
+          "count": 1,
+          "p50": 435,
+          "p95": 435,
+          "min": 435,
+          "max": 435,
+          "samples": [
+            435
+          ]
+        },
+        "S11": {
+          "category": "deterministic_local",
+          "totalCount": 1,
+          "okCount": 1,
+          "failCount": 0,
+          "successRate": 100,
+          "allAttempts": {
+            "count": 1,
+            "p50": 305,
+            "p95": 305,
+            "min": 305,
+            "max": 305,
+            "samples": [
+              305
+            ]
+          },
+          "successOnly": {
+            "count": 1,
+            "p50": 305,
+            "p95": 305,
+            "min": 305,
+            "max": 305,
+            "samples": [
+              305
+            ]
+          },
+          "count": 1,
+          "p50": 305,
+          "p95": 305,
+          "min": 305,
+          "max": 305,
+          "samples": [
+            305
+          ]
+        },
+        "S12": {
+          "category": "deterministic_local",
+          "totalCount": 1,
+          "okCount": 1,
+          "failCount": 0,
+          "successRate": 100,
+          "allAttempts": {
+            "count": 1,
+            "p50": 723,
+            "p95": 723,
+            "min": 723,
+            "max": 723,
+            "samples": [
+              723
+            ]
+          },
+          "successOnly": {
+            "count": 1,
+            "p50": 723,
+            "p95": 723,
+            "min": 723,
+            "max": 723,
+            "samples": [
+              723
+            ]
+          },
+          "count": 1,
+          "p50": 723,
+          "p95": 723,
+          "min": 723,
+          "max": 723,
+          "samples": [
+            723
+          ]
+        },
+        "S13": {
+          "category": "deterministic_local",
+          "totalCount": 1,
+          "okCount": 1,
+          "failCount": 0,
+          "successRate": 100,
+          "allAttempts": {
+            "count": 1,
+            "p50": 514,
+            "p95": 514,
+            "min": 514,
+            "max": 514,
+            "samples": [
+              514
+            ]
+          },
+          "successOnly": {
+            "count": 1,
+            "p50": 514,
+            "p95": 514,
+            "min": 514,
+            "max": 514,
+            "samples": [
+              514
+            ]
+          },
+          "count": 1,
+          "p50": 514,
+          "p95": 514,
+          "min": 514,
+          "max": 514,
+          "samples": [
+            514
+          ]
+        },
+        "S14": {
+          "category": "deterministic_local",
+          "totalCount": 1,
+          "okCount": 1,
+          "failCount": 0,
+          "successRate": 100,
+          "allAttempts": {
+            "count": 1,
+            "p50": 928,
+            "p95": 928,
+            "min": 928,
+            "max": 928,
+            "samples": [
+              928
+            ]
+          },
+          "successOnly": {
+            "count": 1,
+            "p50": 928,
+            "p95": 928,
+            "min": 928,
+            "max": 928,
+            "samples": [
+              928
+            ]
+          },
+          "count": 1,
+          "p50": 928,
+          "p95": 928,
+          "min": 928,
+          "max": 928,
+          "samples": [
+            928
+          ]
+        },
+        "S16": {
+          "category": "deterministic_local",
+          "totalCount": 1,
+          "okCount": 1,
+          "failCount": 0,
+          "successRate": 100,
+          "allAttempts": {
+            "count": 1,
+            "p50": 8490,
+            "p95": 8490,
+            "min": 8490,
+            "max": 8490,
+            "samples": [
+              8490
+            ]
+          },
+          "successOnly": {
+            "count": 1,
+            "p50": 8490,
+            "p95": 8490,
+            "min": 8490,
+            "max": 8490,
+            "samples": [
+              8490
+            ]
+          },
+          "count": 1,
+          "p50": 8490,
+          "p95": 8490,
+          "min": 8490,
+          "max": 8490,
+          "samples": [
+            8490
+          ]
+        }
+      },
+      "live_web": {
+        "S2": {
+          "category": "live_web",
+          "totalCount": 1,
+          "okCount": 1,
+          "failCount": 0,
+          "successRate": 100,
+          "allAttempts": {
+            "count": 1,
+            "p50": 6288,
+            "p95": 6288,
+            "min": 6288,
+            "max": 6288,
+            "samples": [
+              6288
+            ]
+          },
+          "successOnly": {
+            "count": 1,
+            "p50": 6288,
+            "p95": 6288,
+            "min": 6288,
+            "max": 6288,
+            "samples": [
+              6288
+            ]
+          },
+          "count": 1,
+          "p50": 6288,
+          "p95": 6288,
+          "min": 6288,
+          "max": 6288,
+          "samples": [
+            6288
+          ]
+        },
+        "S3": {
+          "category": "live_web",
+          "totalCount": 1,
+          "okCount": 1,
+          "failCount": 0,
+          "successRate": 100,
+          "allAttempts": {
+            "count": 1,
+            "p50": 3683,
+            "p95": 3683,
+            "min": 3683,
+            "max": 3683,
+            "samples": [
+              3683
+            ]
+          },
+          "successOnly": {
+            "count": 1,
+            "p50": 3683,
+            "p95": 3683,
+            "min": 3683,
+            "max": 3683,
+            "samples": [
+              3683
+            ]
+          },
+          "count": 1,
+          "p50": 3683,
+          "p95": 3683,
+          "min": 3683,
+          "max": 3683,
+          "samples": [
+            3683
+          ]
+        },
+        "S4": {
+          "category": "live_web",
+          "totalCount": 1,
+          "okCount": 1,
+          "failCount": 0,
+          "successRate": 100,
+          "allAttempts": {
+            "count": 1,
+            "p50": 7944,
+            "p95": 7944,
+            "min": 7944,
+            "max": 7944,
+            "samples": [
+              7944
+            ]
+          },
+          "successOnly": {
+            "count": 1,
+            "p50": 7944,
+            "p95": 7944,
+            "min": 7944,
+            "max": 7944,
+            "samples": [
+              7944
+            ]
+          },
+          "count": 1,
+          "p50": 7944,
+          "p95": 7944,
+          "min": 7944,
+          "max": 7944,
+          "samples": [
+            7944
+          ]
+        },
+        "S5": {
+          "category": "live_web",
+          "totalCount": 1,
+          "okCount": 1,
+          "failCount": 0,
+          "successRate": 100,
+          "allAttempts": {
+            "count": 1,
+            "p50": 898,
+            "p95": 898,
+            "min": 898,
+            "max": 898,
+            "samples": [
+              898
+            ]
+          },
+          "successOnly": {
+            "count": 1,
+            "p50": 898,
+            "p95": 898,
+            "min": 898,
+            "max": 898,
+            "samples": [
+              898
+            ]
+          },
+          "count": 1,
+          "p50": 898,
+          "p95": 898,
+          "min": 898,
+          "max": 898,
+          "samples": [
+            898
+          ]
+        },
+        "S6": {
+          "category": "live_web",
+          "totalCount": 1,
+          "okCount": 1,
+          "failCount": 0,
+          "successRate": 100,
+          "allAttempts": {
+            "count": 1,
+            "p50": 3164,
+            "p95": 3164,
+            "min": 3164,
+            "max": 3164,
+            "samples": [
+              3164
+            ]
+          },
+          "successOnly": {
+            "count": 1,
+            "p50": 3164,
+            "p95": 3164,
+            "min": 3164,
+            "max": 3164,
+            "samples": [
+              3164
+            ]
+          },
+          "count": 1,
+          "p50": 3164,
+          "p95": 3164,
+          "min": 3164,
+          "max": 3164,
+          "samples": [
+            3164
+          ]
+        },
+        "S7": {
+          "category": "live_web",
+          "totalCount": 1,
+          "okCount": 1,
+          "failCount": 0,
+          "successRate": 100,
+          "allAttempts": {
+            "count": 1,
+            "p50": 6289,
+            "p95": 6289,
+            "min": 6289,
+            "max": 6289,
+            "samples": [
+              6289
+            ]
+          },
+          "successOnly": {
+            "count": 1,
+            "p50": 6289,
+            "p95": 6289,
+            "min": 6289,
+            "max": 6289,
+            "samples": [
+              6289
+            ]
+          },
+          "count": 1,
+          "p50": 6289,
+          "p95": 6289,
+          "min": 6289,
+          "max": 6289,
+          "samples": [
+            6289
+          ]
+        },
+        "S8": {
+          "category": "live_web",
+          "totalCount": 1,
+          "okCount": 1,
+          "failCount": 0,
+          "successRate": 100,
+          "allAttempts": {
+            "count": 1,
+            "p50": 6193,
+            "p95": 6193,
+            "min": 6193,
+            "max": 6193,
+            "samples": [
+              6193
+            ]
+          },
+          "successOnly": {
+            "count": 1,
+            "p50": 6193,
+            "p95": 6193,
+            "min": 6193,
+            "max": 6193,
+            "samples": [
+              6193
+            ]
+          },
+          "count": 1,
+          "p50": 6193,
+          "p95": 6193,
+          "min": 6193,
+          "max": 6193,
+          "samples": [
+            6193
+          ]
+        },
+        "S15": {
+          "category": "live_web",
+          "totalCount": 1,
+          "okCount": 1,
+          "failCount": 0,
+          "successRate": 100,
+          "allAttempts": {
+            "count": 1,
+            "p50": 409,
+            "p95": 409,
+            "min": 409,
+            "max": 409,
+            "samples": [
+              409
+            ]
+          },
+          "successOnly": {
+            "count": 1,
+            "p50": 409,
+            "p95": 409,
+            "min": 409,
+            "max": 409,
+            "samples": [
+              409
+            ]
+          },
+          "count": 1,
+          "p50": 409,
+          "p95": 409,
+          "min": 409,
+          "max": 409,
+          "samples": [
+            409
+          ]
+        }
+      }
+    },
+    "cleanupSpaces": {
+      "name": "cleanup_ab_spaces",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 138,
+      "parsed": {
+        "cleaned": []
+      },
+      "stdoutTail": "__AB_RESULT__={\"cleaned\":[]}\n",
+      "stderr": ""
+    },
+    "launchMs": 330,
+    "cliDx": {
+      "ok": true,
+      "exists": true,
+      "skill": {
+        "exitCode": 0,
+        "durationMs": 55,
+        "chars": 6872,
+        "endsWithMarker": true,
+        "hasSurpassApis": true,
+        "stderrTail": "",
+        "ok": true
+      },
+      "doctor": {
+        "exitCode": 0,
+        "durationMs": 846,
+        "parsed": {
+          "ok": true,
+          "sandboxReady": true,
+          "liveConnectivity": true,
+          "version": "0.3.0",
+          "checks": {
+            "releaseBinary": {
+              "ok": true,
+              "releaseExe": "<WORKSPACE>\\dist\\release\\chrome.exe",
+              "releaseExists": true,
+              "releaseSizeBytes": 3822592,
+              "releaseDllExists": true,
+              "icudtlExists": true,
+              "perfExe": "<CHROMIUM>\\src\\out\\perf\\chrome.exe",
+              "perfExists": true,
+              "resolvedDefault": "<WORKSPACE>\\dist\\release\\chrome.exe"
+            },
+            "pipeConnectivity": {
+              "ok": true,
+              "runnerPipe": "\\\\.\\pipe\\ab-myego-r-24620-e0116c",
+              "runnerReachable": true,
+              "browserPipe": "\\\\.\\pipe\\ab-myego-b-24620-e0116c",
+              "browserReachable": true,
+              "daemonPid": 24620,
+              "daemonAlive": true,
+              "browserPid": 50788,
+              "browserVersion": {
+                "currentVersion": "0.3.0-myego-chrome",
+                "updateAvailable": false
+              },
+              "taskSpaceCount": 13
+            },
+            "sandbox": {
+              "ok": true,
+              "sandboxReady": true,
+              "mode": "live",
+              "lpacAclOk": true,
+              "releaseLpacAclOk": true,
+              "lpacAclDir": "<WORKSPACE>\\dist\\release",
+              "activeIsComponentBuild": false,
+              "networkSandboxEnabledInSource": true,
+              "rootPids": [
+                50788
+              ],
+              "liveProcessCount": 46,
+              "noSandboxCount": 0,
+              "disableGpuSandboxCount": 0,
+              "sandboxes": {
+                "renderer": true,
+                "gpu": true,
+                "storage": true,
+                "network": true,
+                "networkSandboxType": "network",
+                "audio": true,
+                "audioSandboxType": "audio"
+              },
+              "score": "4/4",
+              "passed4of4": true,
+              "processes": [
+                {
+                  "pid": 50788,
+                  "ppid": 24620,
+                  "type": "browser",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 37744,
+                  "ppid": 50788,
+                  "type": "crashpad-handler",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 42964,
+                  "ppid": 50788,
+                  "type": "gpu-process",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 30324,
+                  "ppid": 50788,
+                  "type": "utility",
+                  "sandboxType": "network",
+                  "utilitySubType": "network.mojom.NetworkService",
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 27672,
+                  "ppid": 50788,
+                  "type": "utility",
+                  "sandboxType": "service",
+                  "utilitySubType": "storage.mojom.StorageService",
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 40840,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 30976,
+                  "ppid": 50788,
+                  "type": "utility",
+                  "sandboxType": "audio",
+                  "utilitySubType": "audio.mojom.AudioService",
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 9936,
+                  "ppid": 50788,
+                  "type": "utility",
+                  "sandboxType": "none",
+                  "utilitySubType": "video_capture.mojom.VideoCaptureService",
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 19300,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 26984,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 49364,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 33868,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 45428,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 35484,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 39888,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 41328,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 41840,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 25428,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 14116,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 49004,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 32424,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 44048,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 41812,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 46120,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 35072,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 48184,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 28028,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 35980,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 32180,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 41680,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 36272,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 27052,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 25628,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 33472,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 27484,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 44716,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 49960,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 48432,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 50944,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 48612,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 28388,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 26672,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 48820,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 31092,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 48044,
+                  "ppid": 50788,
+                  "type": "renderer",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                },
+                {
+                  "pid": 19956,
+                  "ppid": 37744,
+                  "type": "crashpad-handler",
+                  "sandboxType": null,
+                  "utilitySubType": null,
+                  "hasNoSandbox": false,
+                  "hasDisableGpuSandbox": false
+                }
+              ]
+            },
+            "codecs": {
+              "ok": true,
+              "h264Supported": true,
+              "aacSupported": true,
+              "h264AacLikelyCapable": true,
+              "inspectedBinary": "<WORKSPACE>\\dist\\release\\chrome.dll",
+              "releaseStaticChromeBuild": true,
+              "perfArgsProprietaryCodecs": true,
+              "note": "Verified compiled H.264 + AAC decoders in chrome.dll"
+            },
+            "widevine": {
+              "ok": true,
+              "ready": false,
+              "installedInMyEgo": false,
+              "version": null,
+              "myEgoWidevinePath": null,
+              "releaseWidevinePath": null,
+              "userDataWidevinePath": null,
+              "sources": [
+                {
+                  "browser": "chrome",
+                  "path": "C:\\Program Files\\Google\\Chrome\\Application\\158.0.8127.36\\WidevineCdm",
+                  "version": "4.10.3112.0"
+                },
+                {
+                  "browser": "edge",
+                  "path": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\158.0.4370.61\\WidevineCdm",
+                  "version": "4.10.3112.1"
+                }
+              ],
+              "hint": "Widevine CDM not yet in my-ego, but 2 read-only source(s) found (chrome 4.10.3112.0). You can copy WidevineCdm read-only into my-ego UserData or update via chrome://components."
+            },
+            "profileSync": {
+              "ok": true,
+              "userDataDir": "F:\\Temp\\ab-ego-vs-myego-iZBUbR\\user-data-B",
+              "userDataExists": true,
+              "hasSyncedBookmarks": false,
+              "hasSyncedPreferences": true,
+              "discoveredSourceProfilesCount": 4,
+              "discoveredBrowsers": [
+                "chrome",
+                "edge"
+              ]
+            }
+          },
+          "summary": {
+            "releaseBinary": "OK",
+            "pipeConnectivity": "CONNECTED",
+            "sandbox": "4/4 (OK, *S-1-15-2-2=OK)",
+            "codecs": "H264_AAC_VERIFIED",
+            "widevine": "AVAILABLE_IN_HOST_BROWSER (2 read-only source(s))",
+            "profileSync": "SYNCED (4 source profiles found)"
+          }
+        },
+        "pipeOk": true,
+        "liveModeOk": true,
+        "strict4of4Ok": true,
+        "stderrTail": "",
+        "ok": true
+      },
+      "autoLaunch": {
+        "ok": true,
+        "exists": true,
+        "eval": {
+          "exitCode": 0,
+          "durationMs": 577,
+          "parsed": {
+            "v": {
+              "currentVersion": "0.3.0-myego-chrome",
+              "updateAvailable": false
+            }
+          },
+          "stdoutTail": "__CLI_AUTO__={\"v\":{\"currentVersion\":\"0.3.0-myego-chrome\",\"updateAvailable\":false}}\n",
+          "stderrTail": ""
+        },
+        "networkServiceTypesWhileAlive": [
+          "network"
+        ],
+        "networkStrictOk": true,
+        "stop": {
+          "exitCode": 0,
+          "durationMs": 512,
+          "remainingBeforeGraceful": 0,
+          "killedCount": 0,
+          "remainingAfterCleanup": 0
+        }
+      }
+    },
+    "humanWindowS1": {
+      "ok": true,
+      "version": {
+        "currentVersion": "0.3.0-myego-chrome",
+        "updateAvailable": false
+      },
+      "profiles": [
+        {
+          "id": "Default",
+          "isDefault": true,
+          "name": "您的 Chromium"
+        }
+      ],
+      "profileCount": 1,
+      "defaultProfileCount": 1,
+      "spaceCount": 1,
+      "userSpaceCount": 1,
+      "userSpacesSample": [
+        {
+          "id": 49249001,
+          "name": "User Window 49249001",
+          "createdBy": "user",
+          "ownership": "user",
+          "profileName": "您的 Chromium",
+          "recentTabTitles": []
+        }
+      ]
+    }
+  },
+  "targetBCleanup": {
+    "gracefulCloseOk": true,
+    "gracefulCloseMs": 618,
+    "chromeExitCode": 0,
+    "remainingBeforeKill": 0,
+    "killedCount": 0,
+    "remainingAfterKill": 0
+  },
+  "finishedAt": "2026-12-08T20:53:16.327Z"
+}

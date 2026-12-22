@@ -41,6 +41,6 @@
 ## 5. 对外分发前需确认的事项
 
 1. **便携包随附文件核对**：对外分发便携包前，应核对根目录 `LICENSE`（`my-ego` MIT）、`THIRD_PARTY_NOTICES.txt`、`vendor\ego-browser\LICENSE`（如有）、`node\LICENSE`（如有）及 `chrome://credits` 均完整随包且准确。
-2. **Chromium 媒体编解码器配置**：`configs/args.perf-win32gb.gn` 与 `configs/args.release-win64gb.gn` 启用了 `proprietary_codecs = true` 与 `ffmpeg_branding = "Chrome"`（`configs/args.dev-win32gb.gn` 未显式设置这两项）；若对外分发二进制包，相关编解码器许可与专利责任需由分发方自行评估。
+2. **Chromium 媒体编解码器配置**：公开仓库中的 `configs/args.perf-win32gb.gn` 与 `configs/args.release-win64gb.gn` 默认注释掉了 `proprietary_codecs = true`、`ffmpeg_branding = "Chrome"` 与 `enable_widevine = true`；如本地自建时手动启用，对外分发二进制包的编解码器许可与专利责任需由分发方自行评估。
 3. **Widevine CDM 与其他专有组件**：本仓库不包含 Widevine CDM 分发授权。
 4. **上游组件权利边界**：`my-ego` 对自有部分采用 MIT 许可，不改变任何上游或第三方组件的原有许可条款或再分发义务。

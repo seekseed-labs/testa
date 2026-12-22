@@ -1,34 +1,18 @@
-# Chromium Upstream Integration Patches
+# Chromium Upstream Patchsets
 
-This directory holds minimal, cleanly isolated patch files (`.patch`) that wire
-`//ego_native` (`src/ego_native/`) into an upstream Chromium checkout (`src/`).
+The active, numbered Chromium patchsets live in the parent `patches/` directory against pinned Chromium `161.0.8205.0` (`a259e88d3501a6d234a6757f4940f66f07d52db2`):
 
-## Expected Patch Footprint
+1. `../0001-chrome-browser-ego-host.patch` (6 files, incl. `ego_chrome_extra_parts.{h,cc}`) — mounts `//ego_native` into `chrome/browser`, InfoBar allowlist, and Profile lifecycle hooks.
+2. `../0002-chrome-permission-choosers.patch` (10 files) — hooks 5 device/media choosers (Bluetooth, HID, DisplayMedia, Serial, USB) so active agent TaskSpaces yield control cleanly back to the human operator.
+3. `../0003-content-shell-and-ax-combiner.patch` (4 files) — wires `content/shell`, `ui/accessibility/ax_tree_combiner.cc`, and Blink `ax_object.cc` protected form value tagging.
+4. `../0004-sandbox-and-branding.patch` (3 files) — fixes Windows LPAC `NetworkService` startup (`network_change_notifier_win.cc`), enables `kNetworkServiceSandbox` in static release builds, and sets browser branding.
 
-Keeping our code under a dedicated `src/ego_native/` component minimizes rebase
-conflicts across Chromium milestone updates. Only three small touchpoints in
-upstream Chromium are required:
+## Checking & Applying Patches
 
-1. `0001-build-wire-ego-native.patch`
-   - Adds `//ego_native:ego_native` to `chrome/browser/BUILD.gn` `deps`.
-2. `0002-chrome-browser-init-ego-services.patch`
-   - Instantiates `ego::EgoIpcServer` and `ego::EgoTaskSpaceManager` on the
-     browser UI thread inside `ChromeBrowserMainParts::PostBrowserStart()`.
-   - Tears them down cleanly during `PostMainMessageLoopRun()`.
-3. `0003-permissions-and-dialogs-task-space-hooks.patch`
-   - Hooks `PermissionRequestManager::Observer` and
-     `javascript_dialogs::TabModalDialogManager` so active agent TaskSpaces can
-     auto-hand-off on user permission prompts and fast-fail blocking JS dialogs
-     when `EGO_TASK_SPACE_USER_IN_CONTROL` or modal-wait rules apply.
-
-## Applying & Exporting Patches
-
-From `<chromium>/src` (with `ego_native` symlinked or copied to `src/ego_native`):
+From the repository root:
 
 ```powershell
-git apply g:\ego\my-ego\patches\chromium\*.patch
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-native.ps1 -ChromiumSrc <chromium>\src -Check -Json
 ```
 
-No `.patch` files are applied automatically during Phase 4 environment setup;
-patches will be generated against the pinned Chromium tag once `fetch chromium`
-completes.
+See `docs/build-windows.md` for full reproducible build instructions.
