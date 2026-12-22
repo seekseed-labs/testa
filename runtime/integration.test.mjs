@@ -675,7 +675,10 @@ test(
   }
 });
 
-test("onboard: discovers synthetic profile, syncs safely, creates shortcuts/shims, and --onboard dry-run exits 0", async () => {
+test(
+  "onboard: discovers synthetic profile, syncs safely, creates shortcuts/shims, and --onboard dry-run exits 0",
+  { skip: SKIP_NON_WIN },
+  async () => {
   const fsp = await import("node:fs/promises");
   const os = await import("node:os");
   const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "my-ego-onboard-"));
