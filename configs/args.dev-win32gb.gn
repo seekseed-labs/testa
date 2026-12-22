@@ -1,0 +1,26 @@
+# my-ego — Windows 32GB RAM / 32GB-safe Development Build Configuration
+# Copy this file to `<chromium>/src/out/ego-dev/args.gn`.
+#
+# CRITICAL MEMORY GUARDRAILS (32GB RAM host):
+#   1. Run builds with capped parallelism and lower process priority:
+#        start /B /BelowNormal autoninja -C out\ego-dev -j 8 chrome
+#   2. Never raise `concurrent_links` above 1 on a 32GB host (lld-link can consume
+#      10-18GB per link process if symbol levels are raised).
+#   3. Keep all symbol levels at 0 during feature bring-up to stay well inside RAM.
+
+is_component_build = true
+is_debug = false
+dcheck_always_on = true
+
+# Strip debug symbols so linking stays fast and under ~4-6 GB peak RSS
+symbol_level = 0
+blink_symbol_level = 0
+v8_symbol_level = 0
+
+# Serial link jobs prevent OOM during chrome.dll / blink_core.dll final links
+concurrent_links = 1
+
+# Proprietary codecs & branding defaults for local browser compatibility
+is_official_build = false
+use_lld = true
+target_cpu = "x64"

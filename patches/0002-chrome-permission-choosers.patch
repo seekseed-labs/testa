@@ -1,0 +1,210 @@
+diff --git a/chrome/browser/bluetooth/BUILD.gn b/chrome/browser/bluetooth/BUILD.gn
+index 062ceb5db2bd3061d69ac4dab6ef5dcffdb0d3d3..675e15738f014395844a873e6cb72baca8a95117 100644
+--- a/chrome/browser/bluetooth/BUILD.gn
++++ b/chrome/browser/bluetooth/BUILD.gn
+@@ -38,6 +38,7 @@ source_set("impl") {
+     "//components/guest_view/buildflags",
+     "//components/strings:components_strings",
+     "//components/strings:components_strings_grit",
++    "//ego_native:ego_shell_host",
+     "//url",
+   ]
+   if (enable_extensions) {
+diff --git a/chrome/browser/bluetooth/chrome_bluetooth_delegate_impl_client.cc b/chrome/browser/bluetooth/chrome_bluetooth_delegate_impl_client.cc
+index 6b4dd7116c4442bb4123055454c447fe5c170a32..3a835a0889540019c235096992c612f6d365ac61 100644
+--- a/chrome/browser/bluetooth/chrome_bluetooth_delegate_impl_client.cc
++++ b/chrome/browser/bluetooth/chrome_bluetooth_delegate_impl_client.cc
+@@ -15,6 +15,8 @@
+ #include "chrome/browser/ui/dialogs/browser_dialogs.h"
+ #include "content/public/browser/render_frame_host.h"
+ #include "content/public/browser/web_contents.h"
++#include "ego_native/ego_shell_host.h"
++#include "ego_native/ipc_protocol.h"
+ 
+ #if BUILDFLAG(IS_ANDROID)
+ #include "chrome/browser/ui/android/device_dialog/chrome_bluetooth_chooser_android_delegate.h"
+@@ -44,6 +46,11 @@ std::unique_ptr<content::BluetoothChooser>
+ ChromeBluetoothDelegateImplClient::RunBluetoothChooser(
+     content::RenderFrameHost* frame,
+     const content::BluetoothChooser::EventHandler& event_handler) {
++  if (frame) {
++    ego_native::EgoShellHost::NotifyPermissionPromptForWebContents(
++        content::WebContents::FromRenderFrameHost(frame),
++        ego_native::ipc::kReasonBluetooth);
++  }
+ #if BUILDFLAG(IS_ANDROID)
+   return std::make_unique<permissions::BluetoothChooserAndroid>(
+       frame, event_handler,
+@@ -63,6 +70,11 @@ std::unique_ptr<content::BluetoothScanningPrompt>
+ ChromeBluetoothDelegateImplClient::ShowBluetoothScanningPrompt(
+     content::RenderFrameHost* frame,
+     const content::BluetoothScanningPrompt::EventHandler& event_handler) {
++  if (frame) {
++    ego_native::EgoShellHost::NotifyPermissionPromptForWebContents(
++        content::WebContents::FromRenderFrameHost(frame),
++        ego_native::ipc::kReasonBluetooth);
++  }
+ #if BUILDFLAG(IS_ANDROID)
+   return std::make_unique<permissions::BluetoothScanningPromptAndroid>(
+       frame, event_handler,
+@@ -82,6 +94,11 @@ void ChromeBluetoothDelegateImplClient::ShowBluetoothDevicePairDialog(
+     content::BluetoothDelegate::PairPromptCallback callback,
+     content::BluetoothDelegate::PairingKind pairing_kind,
+     const std::optional<std::u16string>& pin) {
++  if (frame) {
++    ego_native::EgoShellHost::NotifyPermissionPromptForWebContents(
++        content::WebContents::FromRenderFrameHost(frame),
++        ego_native::ipc::kReasonBluetooth);
++  }
+ #if PAIR_BLUETOOTH_ON_DEMAND()
+   switch (pairing_kind) {
+     case content::BluetoothDelegate::PairingKind::kProvidePin:
+diff --git a/chrome/browser/hid/BUILD.gn b/chrome/browser/hid/BUILD.gn
+index f3d3193a57beee913af5a53670ed3bff43047228..9ae3bbb071cbf12842102eced66dd7f7c67c34af 100644
+--- a/chrome/browser/hid/BUILD.gn
++++ b/chrome/browser/hid/BUILD.gn
+@@ -78,6 +78,7 @@ source_set("impl") {
+     "//components/prefs",
+     "//components/vector_icons",
+     "//content/public/browser",
++    "//ego_native:ego_shell_host",
+     "//extensions/buildflags",
+     "//mojo/public/cpp/bindings",
+     "//services/device/public/cpp/hid",
+diff --git a/chrome/browser/hid/chrome_hid_delegate.cc b/chrome/browser/hid/chrome_hid_delegate.cc
+index 0d8f8fc22375244ed03340b5eb374852c38eb002..0ca356ecf3381694e59f0ae42fc14ebea2a9cc79 100644
+--- a/chrome/browser/hid/chrome_hid_delegate.cc
++++ b/chrome/browser/hid/chrome_hid_delegate.cc
+@@ -27,7 +27,10 @@
+ #include "content/public/browser/security_principal.h"
+ #include "content/public/browser/site_instance.h"
+ #include "content/public/browser/storage_partition.h"
++#include "content/public/browser/web_contents.h"
+ #include "content/public/common/content_features.h"
++#include "ego_native/ego_shell_host.h"
++#include "ego_native/ipc_protocol.h"
+ #include "extensions/buildflags/buildflags.h"
+ #include "mojo/public/cpp/bindings/callback_helpers.h"
+ #include "services/device/public/mojom/hid.mojom-forward.h"
+@@ -289,6 +292,9 @@ std::unique_ptr<content::HidChooser> ChromeHidDelegate::RunChooser(
+   }
+ #endif  // BUILDFLAG(ENABLE_EXTENSIONS)
+ 
++  ego_native::EgoShellHost::NotifyPermissionPromptForWebContents(
++      content::WebContents::FromRenderFrameHost(render_frame_host),
++      ego_native::ipc::kReasonHid);
+   auto chooser_controller = std::make_unique<HidChooserController>(
+       render_frame_host, std::move(filters), std::move(exclusion_filters),
+       std::move(callback));
+diff --git a/chrome/browser/media/webrtc/BUILD.gn b/chrome/browser/media/webrtc/BUILD.gn
+index 176838e5ce55f268083164d0e93fbe6ece953cea..4ab21daef7a1e2793bef8185198ca0a1d0893b61 100644
+--- a/chrome/browser/media/webrtc/BUILD.gn
++++ b/chrome/browser/media/webrtc/BUILD.gn
+@@ -263,7 +263,10 @@ source_set("webrtc") {
+       "display_media_access_handler.cc",
+       "display_media_access_handler.h",
+     ]
+-    deps += [ "//chrome/browser/ui:url_identity" ]
++    deps += [
++      "//chrome/browser/ui:url_identity",
++      "//ego_native:ego_shell_host",
++    ]
+ 
+     if (is_android) {
+       sources += [
+diff --git a/chrome/browser/media/webrtc/display_media_access_handler.cc b/chrome/browser/media/webrtc/display_media_access_handler.cc
+index 11fc8da802322a643aea93ac50224797652aeedb..15bc654b057d1ee73e5d0c05e5f4efde27df8e68 100644
+--- a/chrome/browser/media/webrtc/display_media_access_handler.cc
++++ b/chrome/browser/media/webrtc/display_media_access_handler.cc
+@@ -36,6 +36,8 @@
+ #include "content/public/browser/web_contents.h"
+ #include "content/public/common/bindings_policy.h"
+ #include "content/public/common/url_constants.h"
++#include "ego_native/ego_shell_host.h"
++#include "ego_native/ipc_protocol.h"
+ #include "services/network/public/mojom/permissions_policy/permissions_policy_feature.mojom.h"
+ #include "third_party/blink/public/common/features.h"
+ #include "third_party/blink/public/mojom/mediastream/media_stream.mojom.h"
+@@ -583,6 +585,8 @@ void DisplayMediaAccessHandler::ProcessQueuedPickerRequest(
+   picker_params.includable_web_contents_filter = includable_web_contents_filter;
+ #endif
+ 
++  ego_native::EgoShellHost::NotifyPermissionPromptForWebContents(
++      web_contents, ego_native::ipc::kReasonPermissionPrompt);
+   pending_request.picker->Show(picker_params, std::move(source_lists),
+                                std::move(done_callback));
+ }
+diff --git a/chrome/browser/serial/BUILD.gn b/chrome/browser/serial/BUILD.gn
+index abdbc2bfc77a91ab74e2fab8010f88db00352d78..cd9410a1c129ebe5746081d09197fd4a2b4b86d4 100644
+--- a/chrome/browser/serial/BUILD.gn
++++ b/chrome/browser/serial/BUILD.gn
+@@ -60,6 +60,7 @@ source_set("impl") {
+     "//components/prefs",
+     "//content/public/browser",
+     "//device/bluetooth/public/cpp",
++    "//ego_native:ego_shell_host",
+     "//mojo/public/cpp/bindings",
+     "//services/device/public/cpp/bluetooth",
+     "//services/device/public/cpp/usb",
+diff --git a/chrome/browser/serial/chrome_serial_delegate.cc b/chrome/browser/serial/chrome_serial_delegate.cc
+index 164657e85360d2a68ad8aa0e749e3bd9121618a4..42844df0b9a2dea5d333462da1946e673686e841 100644
+--- a/chrome/browser/serial/chrome_serial_delegate.cc
++++ b/chrome/browser/serial/chrome_serial_delegate.cc
+@@ -16,6 +16,9 @@
+ #include "content/public/browser/security_principal.h"
+ #include "content/public/browser/site_instance.h"
+ #include "content/public/browser/storage_partition.h"
++#include "content/public/browser/web_contents.h"
++#include "ego_native/ego_shell_host.h"
++#include "ego_native/ipc_protocol.h"
+ 
+ namespace {
+ 
+@@ -54,6 +57,11 @@ std::unique_ptr<content::SerialChooser> ChromeSerialDelegate::RunChooser(
+     std::vector<blink::mojom::SerialPortFilterPtr> filters,
+     std::vector<device::BluetoothUUID> allowed_bluetooth_service_class_ids,
+     content::SerialChooser::Callback callback) {
++  if (frame) {
++    ego_native::EgoShellHost::NotifyPermissionPromptForWebContents(
++        content::WebContents::FromRenderFrameHost(frame),
++        ego_native::ipc::kReasonSerial);
++  }
+   return WebSerialChooser::Create(
+       frame,
+       std::make_unique<SerialChooserController>(
+diff --git a/chrome/browser/usb/BUILD.gn b/chrome/browser/usb/BUILD.gn
+index 029361e3f6ba4155e2975bad39dcf0c2fe035f85..fbd4789c35722b73ab5194ca14bc780c75d959f6 100644
+--- a/chrome/browser/usb/BUILD.gn
++++ b/chrome/browser/usb/BUILD.gn
+@@ -93,6 +93,7 @@ source_set("impl") {
+     "//components/prefs",
+     "//components/strings:components_strings",
+     "//content/public/browser",
++    "//ego_native:ego_shell_host",
+     "//services/device/public/cpp:device_features",
+     "//services/device/public/cpp/usb",
+     "//services/device/public/mojom:usb",
+diff --git a/chrome/browser/usb/chrome_usb_delegate.cc b/chrome/browser/usb/chrome_usb_delegate.cc
+index 7115fc54ef5c52e5f6bd9f998c146cb29f0e9555..3a6224759f239c098f262aa0d48b0b6adf993c9e 100644
+--- a/chrome/browser/usb/chrome_usb_delegate.cc
++++ b/chrome/browser/usb/chrome_usb_delegate.cc
+@@ -28,6 +28,9 @@
+ #include "content/public/browser/render_frame_host.h"
+ #include "content/public/browser/security_principal.h"
+ #include "content/public/browser/site_instance.h"
++#include "content/public/browser/web_contents.h"
++#include "ego_native/ego_shell_host.h"
++#include "ego_native/ipc_protocol.h"
+ #include "extensions/buildflags/buildflags.h"
+ #include "services/device/public/mojom/usb_enumeration_options.mojom.h"
+ #include "services/network/public/mojom/permissions_policy/permissions_policy_feature.mojom-shared.h"
+@@ -261,6 +264,9 @@ std::unique_ptr<UsbChooser> ChromeUsbDelegate::RunChooser(
+     content::RenderFrameHost& frame,
+     blink::mojom::WebUsbRequestDeviceOptionsPtr options,
+     blink::mojom::WebUsbService::GetPermissionCallback callback) {
++  ego_native::EgoShellHost::NotifyPermissionPromptForWebContents(
++      content::WebContents::FromRenderFrameHost(&frame),
++      ego_native::ipc::kReasonUsb);
+   auto controller = std::make_unique<UsbChooserController>(
+       &frame, std::move(options), std::move(callback));
+   return WebUsbChooser::Create(&frame, std::move(controller));

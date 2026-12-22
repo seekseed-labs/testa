@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "project": "my-ego",
+  "licenseStatus": {
+    "myEgo": "MIT",
+    "myEgoLicensePath": "LICENSE",
+    "myEgoNote": "my-ego original code is licensed under the MIT License (Copyright (c) 2026 my-ego contributors). Upstream and third-party rights remain with their respective authors.",
+    "upstreamEgoLite": "MIT",
+    "upstreamEgoLiteLicensePath": "THIRD_PARTY/ego-lite-LICENSE.txt"
+  },
+  "pins": {
+    "chromium": {
+      "head": "a259e88d3501a6d234a6757f4940f66f07d52db2",
+      "version": "161.0.8205.0"
+    },
+    "egoLite": {
+      "upstreamRepo": "citrolabs/ego-lite",
+      "upstreamCompatibleCommit": "f35c16543da6c8239d20b640a4b1288395e9dda2",
+      "upstreamMainCommit": "1d6c2e61c99f445f97c5ab1e91b47ee86f207ff9",
+      "windowsUnitTestsBranch": "fix/windows-unit-tests",
+      "windowsUnitTestsCommit": "9a74090053513ce5307a658e3bce12a9f67e9024",
+      "sdkPackageName": "ego-browser-v2",
+      "sdkPackageVersion": "0.1.0",
+      "sdkBundlePath": "package/ego-browser/dist/out/index.js",
+      "sdkBundleBytes": 927563,
+      "sdkBundleSha256": "8e045025fe3fe623ecb8621afa6a3f95e635486f79b436bf648edf40b97bb08e",
+      "license": "MIT",
+      "licenseCopyright": "Copyright (c) 2026 CitroLabs",
+      "licenseBytes": 1066,
+      "licenseSha256": "325b6f26ca9452fcfb81cc6f52e3889573a7c141e9d07ab35f678b7d95d48e52"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+diff --git a/components/embedder_support/user_agent_utils.cc b/components/embedder_support/user_agent_utils.cc
+index afd1e4c4d2a8818be87dabce8b38ac1eac865da5..982ea5c41c70c82b7d00159ec950d7dbe20289b4 100644
+--- a/components/embedder_support/user_agent_utils.cc
++++ b/components/embedder_support/user_agent_utils.cc
+@@ -164,6 +164,8 @@ const blink::UserAgentBrandList GetUserAgentBrandList(
+   std::optional<std::string> brand;
+ #if !BUILDFLAG(CHROMIUM_BRANDING)
+   brand = version_info::GetProductName();
++#else
++  brand = "MyEgo";
+ #endif
+ 
+   std::string brand_version =
+diff --git a/net/base/network_change_notifier_win.cc b/net/base/network_change_notifier_win.cc
+index 42c90c1594b8c594cfa44251b49a49d142bd5b39..86e29458a66744f7622bd618cf01768b7d647f7e 100644
+--- a/net/base/network_change_notifier_win.cc
++++ b/net/base/network_change_notifier_win.cc
+@@ -11,6 +11,7 @@
+ #include <optional>
+ #include <utility>
+ 
++#include "base/command_line.h"
+ #include "base/feature_list.h"
+ #include "base/functional/bind.h"
+ #include "base/location.h"
+@@ -88,9 +89,21 @@ NetworkChangeNotifierWin::NetworkChangeNotifierWin(
+ 
+   addr_overlapped_.hEvent = WSACreateEvent();
+ 
+-  cost_change_notifier_ = NetworkCostChangeNotifierWin::CreateInstance(
+-      base::BindRepeating(&NetworkChangeNotifierWin::OnCostChanged,
+-                          weak_factory_.GetWeakPtr()));
++  const base::CommandLine* cmd =
++      base::CommandLine::InitializedForCurrentProcess()
++          ? base::CommandLine::ForCurrentProcess()
++          : nullptr;
++  if (cmd && cmd->GetSwitchValueASCII("service-sandbox-type") == "network") {
++    // Sandbox::kNetwork LPAC omits kLpacCom, so starting COM STA in
++    // NetworkCostChangeNotifierWin triggers an ole32.dll delay-load failure.
++    // Keep Winsock NotifyAddrChange active and skip cost notifications here.
++    LOG(WARNING)
++        << "Skipping NetworkCostChangeNotifierWin inside network LPAC sandbox.";
++  } else {
++    cost_change_notifier_ = NetworkCostChangeNotifierWin::CreateInstance(
++        base::BindRepeating(&NetworkChangeNotifierWin::OnCostChanged,
++                            weak_factory_.GetWeakPtr()));
++  }
+ }
+ 
+ NetworkChangeNotifierWin::~NetworkChangeNotifierWin() {
+diff --git a/sandbox/policy/features.cc b/sandbox/policy/features.cc
+index fa5b4cbbc45089aeb871e11facffd75d3a3416be..6db583769b62024e0323c36636205798db85ab20 100644
+--- a/sandbox/policy/features.cc
++++ b/sandbox/policy/features.cc
+@@ -17,7 +17,11 @@ namespace sandbox::policy::features {
+ #if !BUILDFLAG(IS_MAC) && !BUILDFLAG(IS_FUCHSIA)
+ // Enables network service sandbox.
+ // (Only causes an effect when feature kNetworkServiceInProcess is disabled.)
++#if defined(COMPONENT_BUILD)
+ BASE_FEATURE(kNetworkServiceSandbox, base::FEATURE_DISABLED_BY_DEFAULT);
++#else
++BASE_FEATURE(kNetworkServiceSandbox, base::FEATURE_ENABLED_BY_DEFAULT);
++#endif
+ 
+ #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)
+ // Enables a fine-grained seccomp-BPF syscall filter for the network service.

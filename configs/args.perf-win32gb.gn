@@ -1,0 +1,14 @@
+# Release-speed component build on Windows 32GB RAM (`dcheck_always_on = false`).
+is_component_build = true
+is_debug = false
+dcheck_always_on = false
+symbol_level = 0
+blink_symbol_level = 0
+v8_symbol_level = 0
+concurrent_links = 1
+is_official_build = false
+use_lld = true
+target_cpu = "x64"
+# Optional local-only media flags; disabled by default in public OSS configs.
+# proprietary_codecs = true
+# ffmpeg_branding = "Chrome"

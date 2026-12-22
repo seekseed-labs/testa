@@ -1,0 +1,15 @@
+is_debug = false
+is_official_build = true
+chrome_pgo_phase = 0
+symbol_level = 0
+blink_symbol_level = 0
+v8_symbol_level = 0
+is_component_build = false
+use_thin_lto = true
+use_lld = true
+target_cpu = "x64"
+# Optional local-only media/CDM flags; disabled by default in public OSS configs.
+# ignore_missing_widevine_signing_cert = true
+# proprietary_codecs = true
+# ffmpeg_branding = "Chrome"
+# enable_widevine = true

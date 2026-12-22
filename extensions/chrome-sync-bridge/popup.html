@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>my-ego Cookie Sync Bridge</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+    }
+    body {
+      width: 416px;
+      margin: 0;
+      padding: 14px;
+      box-sizing: border-box;
+    }
+    h1 {
+      font-size: 15px;
+      margin: 0 0 6px 0;
+    }
+    .subtitle {
+      font-size: 12px;
+      opacity: 0.82;
+      margin: 0 0 10px 0;
+      line-height: 1.4;
+    }
+    .step-box {
+      border: 1px solid #8884;
+      border-radius: 8px;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+    }
+    .step-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin: 0 0 6px 0;
+    }
+    .info-note {
+      font-size: 11px;
+      padding: 7px 9px;
+      border-radius: 6px;
+      background: #f59e0b22;
+      margin-bottom: 10px;
+      line-height: 1.38;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+    input[type="text"],
+    input[type="password"],
+    input[type="number"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+      border: 1px solid #8886;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    .row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .row input {
+      margin-bottom: 0;
+      flex: 1;
+    }
+    button {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #8886;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    button.primary {
+      width: 100%;
+      padding: 8px 12px;
+      background: #1a73e8;
+      color: #fff;
+      border-color: #1a73e8;
+      margin-top: 4px;
+    }
+    button.primary:disabled,
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .toolbar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .domain-list {
+      max-height: 165px;
+      overflow-y: auto;
+      border: 1px solid #8885;
+      border-radius: 6px;
+      padding: 6px;
+      margin-bottom: 8px;
+    }
+    .domain-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 2px;
+      gap: 8px;
+    }
+    .domain-item label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 400;
+      margin: 0;
+      cursor: pointer;
+      word-break: break-all;
+    }
+    .badge {
+      font-size: 11px;
+      opacity: 0.8;
+      white-space: nowrap;
+    }
+    .preview-box {
+      border: 1px solid #8885;
+      border-radius: 6px;
+      padding: 7px 8px;
+      font-size: 11px;
+      line-height: 1.42;
+      background: #8881;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 8px;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+    .consent-row {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+      font-size: 11px;
+      margin: 6px 0;
+      font-weight: 400;
+      cursor: pointer;
+    }
+    .consent-row input {
+      margin-top: 2px;
+    }
+    .status {
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 1.4;
+      background: #8882;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .status.error {
+      background: #d9302522;
+      color: #d93025;
+    }
+    .status.warn {
+      background: #f59e0b22;
+      color: #92400e;
+    }
+    .status.success {
+      background: #18803822;
+      color: #188038;
+    }
+  </style>
+</head>
+<body>
+  <h1>my-ego Cookie Sync Bridge</h1>
+  <p class="subtitle">
+    Explicitly push cookies for chosen sites once to your local
+    <code>127.0.0.1</code> my-ego bridge. Only requested domain permissions are
+    asked on demand.
+  </p>
+
+  <div class="info-note">
+    <strong>Why guided sync?</strong> Windows Chrome encrypts cookie files with
+    App-Bound Encryption. Using Chrome's official <code>chrome.cookies</code>
+    API transfers only the domains you authorize and preview below. No site is
+    guaranteed to keep a copied session signed in.
+  </div>
+
+  <div class="step-box">
+    <div class="step-title">Step 1: Connect to Local Bridge</div>
+    <label for="bridgePort">Bridge Port or Local URL (127.0.0.1 only)</label>
+    <input
+      id="bridgePort"
+      type="text"
+      placeholder="e.g. 54321 or http://127.0.0.1:54321/import"
+      autocomplete="off"
+    >
+
+    <label for="bridgeToken">Single-Use 256-bit Bearer Token</label>
+    <input
+      id="bridgeToken"
+      type="password"
+      placeholder="64-hex token from my-ego Onboarding or CLI"
+      autocomplete="off"
+    >
+  </div>
+
+  <div class="step-box">
+    <div class="step-title">Step 2: Choose Domains &amp; Preview Exact Scope</div>
+    <label for="domainFilter">Filter or Add Domain (e.g. github.com)</label>
+    <div class="row">
+      <input id="domainFilter" type="text" placeholder="Type domain (e.g. github.com)">
+      <button id="addDomainBtn" type="button">Add</button>
+    </div>
+
+    <div class="toolbar">
+      <button id="selectCurrentBtn" type="button">Add Active Tab</button>
+      <button id="previewScopeBtn" type="button" disabled>Request Access &amp; Preview Scope</button>
+      <button id="clearBtn" type="button">Clear</button>
+    </div>
+
+    <div id="domainList" class="domain-list" role="group" aria-label="Cookie domains"></div>
+    <div id="selectionSummary" class="badge">0 domains selected (preview not yet loaded)</div>
+    <div id="scopePreview" class="preview-box">No cookies have been read yet. Add domain(s) and click "Request Access &amp; Preview Scope" to inspect exact subdomains and cookie counts before sending.</div>
+
+    <label class="consent-row">
+      <input id="consentChk" type="checkbox">
+      <span>I explicitly consent to sending the previewed cookie scope above to my local <code>127.0.0.1</code> my-ego bridge.</span>
+    </label>
+  </div>
+
+  <button id="pushBtn" class="primary" type="button" disabled>
+    Step 3: Push Selected Cookies
+  </button>
+
+  <div id="status" class="status" role="status">No cookies read automatically. Add a domain to begin.</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

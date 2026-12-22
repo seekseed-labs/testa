@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "my-ego Cookie Sync Bridge",
+  "version": "0.1.0",
+  "description": "Explicitly transfer cookies for user-selected domains from Chrome to a one-time local my-ego cookie bridge server.",
+  "permissions": [
+    "cookies",
+    "tabs"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "my-ego Cookie Sync Bridge"
+  }
+}

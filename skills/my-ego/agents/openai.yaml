@@ -1,0 +1,4 @@
+interface:
+  display_name: "my-ego"
+  short_description: "在独立的 my-ego 浏览器中处理网页任务并读取页面变化"
+  default_prompt: "使用 $my-ego 在专用任务窗口打开我指定的网页，提取需要的信息。"

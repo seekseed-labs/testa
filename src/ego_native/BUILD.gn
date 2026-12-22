@@ -1,0 +1,69 @@
+# Copyright (c) my-ego contributors.
+# GN build targets for Chromium `a259e88d35` integration (`//ego_native`).
+
+# Pure C++20 / Win32 Named Pipe transport & length-prefixed framing.
+# Isolated from Chromium's `-Wunsafe-buffer-usage` so overlapped Win32 I/O
+# compiles cleanly alongside strict Chromium code.
+source_set("ego_ipc_transport") {
+  configs -= [ "//build/config/compiler:chromium_code" ]
+  configs += [ "//build/config/compiler:no_chromium_code" ]
+
+  sources = [
+    "ego_ipc_server.h",
+    "ipc_protocol.cc",
+    "ipc_protocol.h",
+  ]
+
+  if (is_win) {
+    sources += [ "ego_ipc_server_win.cc" ]
+    libs = [ "advapi32.lib" ]
+  }
+
+  public_deps = [
+    "//base",
+  ]
+}
+
+# Core internal DevToolsAgentHost bridge & TaskSpace types.
+source_set("ego_native") {
+  sources = [
+    "ego_cdp_bridge.cc",
+    "ego_cdp_bridge.h",
+    "ego_task_space_manager.h",
+  ]
+
+  public_deps = [
+    ":ego_ipc_transport",
+    "//base",
+  ]
+
+  deps = [
+    "//content/public/browser",
+    "//url",
+  ]
+}
+
+# Milestone-1 IPC + CDP host (`--ego-pipe=\\.\pipe\...`).
+# Depends only on `//content/public/browser` (embedder passes `ShellWindowOps`),
+# so `//content/shell:content_shell_lib` can depend on `:ego_shell_host`
+# without any GN circular dependency.
+source_set("ego_shell_host") {
+  sources = [
+    "ego_shell_host.cc",
+    "ego_shell_host.h",
+  ]
+
+  public_deps = [
+    ":ego_native",
+    "//base",
+  ]
+
+  deps = [
+    "//content/public/browser",
+    "//crypto",
+    "//ui/accessibility",
+    "//ui/accessibility:ax_enums_mojo",
+    "//ui/gfx/geometry",
+    "//url",
+  ]
+}

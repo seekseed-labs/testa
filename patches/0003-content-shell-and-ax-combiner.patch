@@ -1,0 +1,131 @@
+diff --git a/content/shell/BUILD.gn b/content/shell/BUILD.gn
+index 4a639af131bfb0e2b94192c6c9fd982ae0070b63..9f0550745ca2a3f8f9f8095059f3773c88d94df0 100644
+--- a/content/shell/BUILD.gn
++++ b/content/shell/BUILD.gn
+@@ -356,6 +356,7 @@ static_library("content_shell_lib") {
+     "//content/test:content_test_mojo_bindings",
+     "//content/test:test_support",
+     "//device/bluetooth",
++    "//ego_native:ego_shell_host",
+     "//media",
+     "//media/mojo:buildflags",
+     "//media/mojo/services",
+diff --git a/content/shell/browser/shell_browser_main_parts.cc b/content/shell/browser/shell_browser_main_parts.cc
+index 7fb8e85b0552eea1157eb502997fe4b368a4c344..b08837512eac97e71c4d9cdaaf8ebb139168d885 100644
+--- a/content/shell/browser/shell_browser_main_parts.cc
++++ b/content/shell/browser/shell_browser_main_parts.cc
+@@ -34,6 +34,7 @@
+ #include "content/shell/browser/shell_devtools_manager_delegate.h"
+ #include "content/shell/browser/shell_platform_delegate.h"
+ #include "content/shell/common/shell_switches.h"
++#include "ego_native/ego_shell_host.h"
+ #include "device/bluetooth/bluetooth_adapter_factory.h"
+ #include "net/base/filename_util.h"
+ #include "net/base/module/net_module.h"
+@@ -190,6 +191,23 @@ int ShellBrowserMainParts::PreMainMessageLoopRun() {
+   net::NetModule::SetResourceProvider(PlatformResourceProvider);
+   ShellDevToolsManagerDelegate::StartHttpHandler(browser_context_.get());
+   InitializeMessageLoopContext();
++
++  ego_native::ShellWindowOps window_ops;
++  window_ops.create_window = base::BindRepeating(
++      [](BrowserContext* ctx, const GURL& url) -> WebContents* {
++        Shell* shell =
++            Shell::CreateNewWindow(ctx, url, nullptr, gfx::Size(1280, 720));
++        return shell ? shell->web_contents() : nullptr;
++      });
++  window_ops.close_window = base::BindRepeating([](WebContents* wc) {
++    if (Shell* shell = Shell::FromWebContents(wc)) {
++      shell->Close();
++    }
++  });
++  window_ops.window_count =
++      base::BindRepeating([]() -> size_t { return Shell::windows().size(); });
++  ego_native::EgoShellHost::StartFromCommandLine(browser_context_.get(),
++                                                 std::move(window_ops));
+   return 0;
+ }
+ 
+@@ -200,6 +218,7 @@ void ShellBrowserMainParts::WillRunMainMessageLoop(
+ 
+ void ShellBrowserMainParts::PostMainMessageLoopRun() {
+   DCHECK_EQ(Shell::windows().size(), 0u);
++  ego_native::EgoShellHost::ShutdownGlobal();
+   ShellDevToolsManagerDelegate::StopHttpHandler();
+   browser_context_.reset();
+   off_the_record_browser_context_.reset();
+diff --git a/third_party/blink/renderer/modules/accessibility/ax_object.cc b/third_party/blink/renderer/modules/accessibility/ax_object.cc
+index 36388e0a711a07146b1714dc96221188d7dd4f59..f1ff396312c61898afd736a73d3ced0a56af0ed0 100644
+--- a/third_party/blink/renderer/modules/accessibility/ax_object.cc
++++ b/third_party/blink/renderer/modules/accessibility/ax_object.cc
+@@ -2521,7 +2521,34 @@ void AXObject::SerializeUnignoredAttributes(ui::AXNodeData* node_data,
+   if (IsMultiSelectable())
+     node_data->AddState(ax::mojom::blink::State::kMultiselectable);
+ 
+-  if (IsPasswordField())
++  // Keep sensitive controls identifiable in one-shot snapshots, including
++  // after the user reveals a password. AX's kAutoComplete describes ARIA
++  // suggestions, not HTML autofill. Forward just the protection bit, without
++  // requesting kHTML (which copies every DOM attribute to the browser).
++  bool protect_value = IsPasswordField();
++  if (!protect_value && is_snapshot) {
++    const auto* input = DynamicTo<HTMLInputElement>(GetNode());
++    protect_value = input && input->HasBeenPasswordField();
++    // Read-only and disabled inputs can still contain a saved value.
++    if (!protect_value && GetElement() &&
++        (input || IsA<HTMLTextAreaElement>(GetElement()) ||
++         node_data->HasState(ax::mojom::blink::State::kEditable))) {
++      const String hint =
++          GetElement()->FastGetAttribute(html_names::kAutocompleteAttr);
++      if (!hint.empty()) {
++        for (const auto& token :
++             hint.ToAsciiLower().SimplifyWhiteSpace().SplitSkippingEmpty(' ')) {
++          if (token == "current-password" || token == "new-password" ||
++              token == "one-time-code" || token == "cc-number" ||
++              token == "cc-csc") {
++            protect_value = true;
++            break;
++          }
++        }
++      }
++    }
++  }
++  if (protect_value)
+     node_data->AddState(ax::mojom::blink::State::kProtected);
+ 
+   if (IsRequired())
+diff --git a/ui/accessibility/ax_tree_combiner.cc b/ui/accessibility/ax_tree_combiner.cc
+index 72942d5a6d9d8d381813eae1088442a0fcce8e4b..f9d3f31d818e72a9d7e05c862f9da9a10605852a 100644
+--- a/ui/accessibility/ax_tree_combiner.cc
++++ b/ui/accessibility/ax_tree_combiner.cc
+@@ -117,6 +117,19 @@ void AXTreeCombiner::ProcessTree(
+     AXTreeID child_tree_id = AXTreeID::FromString(
+         node.GetStringAttribute(ax::mojom::StringAttribute::kChildTreeId));
+ 
++    // Preserve the original Blink DOMNodeId and per-frame AXTreeID before
++    // MapId rewrites node.id across combined frames.
++    if (node.id > 0 &&
++        !node.HasIntAttribute(ax::mojom::IntAttribute::kDOMNodeIdDeprecated)) {
++      node.AddIntAttribute(ax::mojom::IntAttribute::kDOMNodeIdDeprecated,
++                           node.id);
++    }
++    if (tree_id != AXTreeIDUnknown() &&
++        !node.HasStringAttribute(ax::mojom::StringAttribute::kAppId)) {
++      node.AddStringAttribute(ax::mojom::StringAttribute::kAppId,
++                              tree_id.ToString());
++    }
++
+     // Map the node's ID.
+     node.id = MapId(tree_id, node.id);
+ 
+@@ -125,8 +138,8 @@ void AXTreeCombiner::ProcessTree(
+       child_id = MapId(tree_id, child_id);
+     }
+ 
+-    // Map the container id.
+-    if (node.relative_bounds.offset_container_id > 0) {
++    // Map the container id (including negative generated AXNodeIDs).
++    if (node.relative_bounds.offset_container_id != ui::kInvalidAXNodeID) {
+       node.relative_bounds.offset_container_id =
+           MapId(tree_id, node.relative_bounds.offset_container_id);
+     }

@@ -1,0 +1,2843 @@
+diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
+index 1e19865ad748c1987e3a19b75e1830a731fe3fce..1e03d4a170ed0d58c1bd80c6cf1789c715891642 100644
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -1580,12 +1580,19 @@ source_set("core") {
+ 
+     sources += [
+       "chrome_process_singleton.cc",
++      "ego_chrome_extra_parts.cc",
++      "ego_chrome_extra_parts.h",
+       "process_singleton_startup_lock.cc",
+       "repost_form_warning_controller.cc",
+     ]
+     deps += [
+       ":chrome_process_singleton",
+       ":repost_form_warning_controller",
++      "//chrome/browser/infobars",
++      "//components/infobars/content",
++      "//components/infobars/core",
++      "//components/permissions",
++      "//ego_native:ego_shell_host",
+       "//chrome/browser/accessibility/live_caption",
+       "//chrome/browser/apps/app_service",
+       "//chrome/browser/apps/app_service/publishers",
+diff --git a/chrome/browser/chrome_browser_main.cc b/chrome/browser/chrome_browser_main.cc
+index 7d5647527674d5ac31e89475695c1c24d67edfd8..d54bc8567a75fc51bd48cdd027cec5bb328d7592 100644
+--- a/chrome/browser/chrome_browser_main.cc
++++ b/chrome/browser/chrome_browser_main.cc
+@@ -37,6 +37,7 @@
+ #include "chrome/browser/browser_process_impl.h"
+ #include "chrome/browser/chrome_browser_field_trials.h"
+ #include "chrome/browser/chrome_browser_main_extra_parts.h"
++#include "chrome/browser/ego_chrome_extra_parts.h"
+ #include "chrome/browser/component_updater/registration.h"
+ #include "chrome/browser/enterprise/browser_management/management_service_factory.h"
+ #include "chrome/browser/enterprise/chrome_browser_main_extra_parts_enterprise.h"
+@@ -917,6 +918,10 @@ std::unique_ptr<content::BrowserMainParts> ChromeBrowserMainParts::Create(
+   main_parts->AddParts(
+       std::make_unique<ChromeBrowserMainExtraPartsSegmentationPlatform>());
+ 
++#if !BUILDFLAG(IS_ANDROID)
++  main_parts->AddParts(std::make_unique<ChromeBrowserMainExtraPartsEgo>());
++#endif
++
+   return main_parts;
+ }
+ 
+diff --git a/chrome/browser/ego_chrome_extra_parts.cc b/chrome/browser/ego_chrome_extra_parts.cc
+new file mode 100644
+index 0000000000000000000000000000000000000000..53109d485287f59e4bd055d13b9d29ddc267b93f
+--- /dev/null
++++ b/chrome/browser/ego_chrome_extra_parts.cc
+@@ -0,0 +1,2575 @@
++// Copyright (c) my-ego contributors.
++// ChromeBrowserMainExtraParts adapter hosting Ego's native IPC + TaskSpace
++// bridge inside full Chromium `chrome.exe`.
++
++#include "chrome/browser/ego_chrome_extra_parts.h"
++
++#include <algorithm>
++#include <cmath>
++#include <string>
++#include <utility>
++#include <vector>
++
++#include "base/auto_reset.h"
++#include "base/command_line.h"
++#include "base/functional/bind.h"
++#include "base/numerics/safe_conversions.h"
++#include "base/scoped_observation.h"
++#include "base/strings/string_number_conversions.h"
++#include "base/strings/string_util.h"
++#include "base/strings/utf_string_conversions.h"
++#include "base/task/sequenced_task_runner.h"
++#include "base/task/single_thread_task_runner.h"
++#include "base/time/time.h"
++#include "base/timer/timer.h"
++#include "base/values.h"
++#include "chrome/browser/browser_process.h"
++#include "chrome/browser/infobars/confirm_infobar_creation_allowlist.h"
++#include "chrome/browser/infobars/confirm_infobar_creator.h"
++#include "chrome/browser/profiles/keep_alive/profile_keep_alive_types.h"
++#include "chrome/browser/profiles/keep_alive/scoped_profile_keep_alive.h"
++#include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/profiles/profile_attributes_entry.h"
++#include "chrome/browser/profiles/profile_attributes_storage.h"
++#include "chrome/browser/profiles/profile_destroyer.h"
++#include "chrome/browser/profiles/profile_manager.h"
++#include "chrome/browser/ui/browser_tabstrip.h"
++#include "chrome/browser/ui/browser_window/public/browser_collection.h"
++#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
++#include "chrome/browser/ui/browser_window/public/create_browser_window.h"
++#include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
++#include "chrome/browser/ui/tabs/tab_group_model.h"
++#include "chrome/browser/ui/tabs/tab_strip_model.h"
++#include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
++#include "components/infobars/content/content_infobar_manager.h"
++#include "components/infobars/core/confirm_infobar_delegate.h"
++#include "components/infobars/core/infobar.h"
++#include "components/infobars/core/infobar_delegate.h"
++#include "components/javascript_dialogs/app_modal_dialog_queue.h"
++#include "components/javascript_dialogs/tab_modal_dialog_manager.h"
++#include "components/keep_alive_registry/keep_alive_types.h"
++#include "components/keep_alive_registry/scoped_keep_alive.h"
++#include "components/permissions/permission_request.h"
++#include "components/permissions/permission_request_manager.h"
++#include "components/permissions/request_type.h"
++#include "components/tab_groups/tab_group_color.h"
++#include "components/tab_groups/tab_group_id.h"
++#include "components/tab_groups/tab_group_visual_data.h"
++#include "components/tabs/public/tab_group.h"
++#include "components/tabs/public/tab_interface.h"
++#include "components/web_modal/web_contents_modal_dialog_manager.h"
++#include "content/public/browser/browser_context.h"
++#include "content/public/browser/web_contents.h"
++#include "content/public/browser/web_contents_user_data.h"
++#include "ego_native/ego_shell_host.h"
++#include "ego_native/ipc_protocol.h"
++#include "ui/base/base_window.h"
++#include "ui/gfx/geometry/point.h"
++#include "ui/gfx/geometry/rect.h"
++#include "ui/gfx/geometry/size.h"
++#include "ui/gfx/geometry/vector2d.h"
++#include "url/gurl.h"
++
++#if defined(USE_AURA)
++#include "ui/aura/window_occlusion_tracker.h"
++#endif
++
++#if defined(TOOLKIT_VIEWS)
++#include "third_party/skia/include/core/SkColor.h"
++#include "ui/views/border.h"
++#include "ui/views/view.h"
++#include "ui/views/widget/widget.h"
++#include "ui/views/widget/widget_observer.h"
++#endif
++
++#if BUILDFLAG(IS_WIN)
++#include <windows.h>
++
++#include "ui/views/win/hwnd_util.h"
++#endif
++
++namespace {
++
++#if BUILDFLAG(IS_WIN)
++HWND GetWindowHwnd(BrowserWindowInterface* browser) {
++  if (!browser || !browser->GetWindow()) {
++    return nullptr;
++  }
++  return views::HWNDForNativeWindow(browser->GetWindow()->GetNativeWindow());
++}
++#endif
++
++void RestoreWindowInactive(BrowserWindowInterface* browser) {
++  if (!browser || !browser->GetWindow()) {
++    return;
++  }
++  ui::BaseWindow* window = browser->GetWindow();
++#if BUILDFLAG(IS_WIN)
++  if (HWND hwnd = GetWindowHwnd(browser)) {
++    ::ShowWindow(hwnd, SW_SHOWNOACTIVATE);
++    return;
++  }
++#endif
++  window->Restore();
++}
++
++std::string MapRequestTypeToReasonKey(permissions::RequestType type) {
++  switch (type) {
++    case permissions::RequestType::kNotifications:
++      return ego_native::ipc::kReasonNotifications;
++    case permissions::RequestType::kGeolocation:
++      return ego_native::ipc::kReasonLocation;
++    case permissions::RequestType::kCameraStream:
++      return ego_native::ipc::kReasonCamera;
++    case permissions::RequestType::kMicStream:
++      return ego_native::ipc::kReasonMicrophone;
++#if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
++    case permissions::RequestType::kCameraPanTiltZoom:
++      return ego_native::ipc::kReasonPanTiltZoomMicrophone;
++    case permissions::RequestType::kLocalFonts:
++      return ego_native::ipc::kReasonLocalFonts;
++    case permissions::RequestType::kRegisterProtocolHandler:
++      return ego_native::ipc::kReasonProtocolHandler;
++#endif
++    case permissions::RequestType::kMidiSysex:
++      return ego_native::ipc::kReasonMidi;
++    case permissions::RequestType::kClipboard:
++      return ego_native::ipc::kReasonClipboard;
++    case permissions::RequestType::kLocalNetwork:
++    case permissions::RequestType::kLoopbackNetwork:
++      return ego_native::ipc::kReasonLocalNetworkAccess;
++    case permissions::RequestType::kStorageAccess:
++      return ego_native::ipc::kReasonStorageAccess;
++    case permissions::RequestType::kWindowManagement:
++      return ego_native::ipc::kReasonWindowManagement;
++    default:
++      return ego_native::ipc::kReasonPermissionPrompt;
++  }
++}
++
++class EgoPermissionObserver
++    : public content::WebContentsUserData<EgoPermissionObserver>,
++      public permissions::PermissionRequestManager::Observer {
++ public:
++  static void EnsureAttached(content::WebContents* web_contents,
++                             int64_t space_id) {
++    if (!web_contents) {
++      return;
++    }
++    CreateForWebContents(web_contents, space_id);
++    if (auto* instance = FromWebContents(web_contents)) {
++      instance->space_id_ = space_id;
++    }
++  }
++
++  static void Detach(content::WebContents* web_contents) {
++    if (!web_contents) {
++      return;
++    }
++    if (auto* instance = FromWebContents(web_contents)) {
++      instance->observation_.Reset();
++      if (!web_contents->IsBeingDestroyed()) {
++        web_contents->RemoveUserData(UserDataKey());
++      }
++    }
++  }
++
++  ~EgoPermissionObserver() override = default;
++
++  // permissions::PermissionRequestManager::Observer:
++  void OnPromptAdded() override {
++    permissions::PermissionRequestManager* manager =
++        permissions::PermissionRequestManager::FromWebContents(
++            &GetWebContents());
++    std::string reason = ego_native::ipc::kReasonPermissionPrompt;
++    if (manager && !manager->Requests().empty() &&
++        manager->Requests().front()) {
++      reason =
++          MapRequestTypeToReasonKey(manager->Requests().front()->request_type());
++    }
++    ego_native::EgoShellHost::NotifyPermissionPrompt(space_id_, reason);
++  }
++
++  void OnPermissionRequestManagerDestructed() override {
++    observation_.Reset();
++  }
++
++ private:
++  friend class content::WebContentsUserData<EgoPermissionObserver>;
++
++  EgoPermissionObserver(content::WebContents* web_contents, int64_t space_id)
++      : content::WebContentsUserData<EgoPermissionObserver>(*web_contents),
++        space_id_(space_id) {
++    if (auto* manager =
++            permissions::PermissionRequestManager::FromWebContents(
++                web_contents)) {
++      observation_.Observe(manager);
++    }
++  }
++
++  int64_t space_id_;
++  base::ScopedObservation<permissions::PermissionRequestManager,
++                          permissions::PermissionRequestManager::Observer>
++      observation_{this};
++
++  WEB_CONTENTS_USER_DATA_KEY_DECL();
++};
++
++WEB_CONTENTS_USER_DATA_KEY_IMPL(EgoPermissionObserver);
++
++bool HasActiveJavaScriptDialog(content::WebContents* web_contents) {
++  if (web_contents) {
++    if (auto* js_mgr =
++            javascript_dialogs::TabModalDialogManager::FromWebContents(
++                web_contents);
++        js_mgr && js_mgr->HasDialogOrPendingDialog()) {
++      return true;
++    }
++  }
++  if (auto* app_queue = javascript_dialogs::AppModalDialogQueue::GetInstance();
++      app_queue && app_queue->HasActiveDialog()) {
++    return true;
++  }
++  return false;
++}
++
++class EgoModalObserver
++    : public content::WebContentsUserData<EgoModalObserver>,
++      public web_modal::WebContentsModalDialogManager::Observer {
++ public:
++  static void EnsureAttached(content::WebContents* web_contents,
++                             int64_t space_id,
++                             base::RepeatingCallback<bool(int64_t)> is_agent) {
++    if (!web_contents) {
++      return;
++    }
++    web_modal::WebContentsModalDialogManager::CreateForWebContents(
++        web_contents);
++    CreateForWebContents(web_contents, space_id, is_agent);
++    if (auto* instance = FromWebContents(web_contents)) {
++      instance->space_id_ = space_id;
++      instance->is_agent_ = std::move(is_agent);
++      if (!instance->observation_.IsObserving()) {
++        if (auto* mgr =
++                web_modal::WebContentsModalDialogManager::FromWebContents(
++                    web_contents)) {
++          instance->observation_.Observe(mgr);
++        }
++      }
++    }
++  }
++
++  static void Detach(content::WebContents* web_contents) {
++    if (!web_contents) {
++      return;
++    }
++    if (auto* instance = FromWebContents(web_contents)) {
++      instance->observation_.Reset();
++      if (!web_contents->IsBeingDestroyed()) {
++        web_contents->RemoveUserData(UserDataKey());
++      }
++    }
++  }
++
++  ~EgoModalObserver() override = default;
++
++  // web_modal::WebContentsModalDialogManager::Observer:
++  void OnWillShow() override {
++    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
++        FROM_HERE, base::BindOnce(&EgoModalObserver::CheckAndNotifyModalOpened,
++                                  weak_factory_.GetWeakPtr()));
++  }
++
++ private:
++  friend class content::WebContentsUserData<EgoModalObserver>;
++
++  EgoModalObserver(content::WebContents* web_contents,
++                   int64_t space_id,
++                   base::RepeatingCallback<bool(int64_t)> is_agent)
++      : content::WebContentsUserData<EgoModalObserver>(*web_contents),
++        space_id_(space_id),
++        is_agent_(std::move(is_agent)) {
++    if (auto* mgr = web_modal::WebContentsModalDialogManager::FromWebContents(
++            web_contents)) {
++      observation_.Observe(mgr);
++    }
++  }
++
++  void CheckAndNotifyModalOpened() {
++    content::WebContents* wc = &GetWebContents();
++    if (wc->IsBeingDestroyed()) {
++      return;
++    }
++    auto* modal_mgr =
++        web_modal::WebContentsModalDialogManager::FromWebContents(wc);
++    if (!modal_mgr || !modal_mgr->IsDialogActive()) {
++      return;
++    }
++    if (HasActiveJavaScriptDialog(wc)) {
++      return;
++    }
++    if (is_agent_ && !is_agent_.Run(space_id_)) {
++      return;
++    }
++    ego_native::EgoShellHost::NotifyPermissionPrompt(
++        space_id_, ego_native::ipc::kReasonPermissionPrompt);
++  }
++
++  int64_t space_id_;
++  base::RepeatingCallback<bool(int64_t)> is_agent_;
++  base::ScopedObservation<web_modal::WebContentsModalDialogManager,
++                          web_modal::WebContentsModalDialogManager::Observer>
++      observation_{this};
++  base::WeakPtrFactory<EgoModalObserver> weak_factory_{this};
++
++  WEB_CONTENTS_USER_DATA_KEY_DECL();
++};
++
++WEB_CONTENTS_USER_DATA_KEY_IMPL(EgoModalObserver);
++
++bool IsChineseUi() {
++  return g_browser_process &&
++         g_browser_process->GetApplicationLocale().starts_with("zh");
++}
++
++std::u16string SanitizeInfoBarText(std::string_view text) {
++  std::u16string out = base::UTF8ToUTF16(text);
++  for (char16_t& ch : out) {
++    if (ch < 0x20 || (ch >= 0x7f && ch <= 0x9f) ||
++        (ch >= 0x2028 && ch <= 0x202e) || (ch >= 0x2066 && ch <= 0x2069) ||
++        ch == 0x200e || ch == 0x200f || ch == 0x061c) {
++      ch = u' ';
++    }
++  }
++  base::TrimWhitespace(out, base::TRIM_ALL, &out);
++  constexpr size_t kMaxCodeUnits = 56;
++  if (out.size() > kMaxCodeUnits) {
++    size_t len = kMaxCodeUnits;
++    if (len > 0 && out[len - 1] >= 0xD800 && out[len - 1] <= 0xDBFF) {
++      --len;
++    }
++    out.resize(len);
++    out.push_back(u'…');
++  }
++  return out;
++}
++
++std::u16string BuildControlInfoBarMessage(int64_t space_id,
++                                          const std::string& task_label,
++                                          const std::string& task_state_text) {
++  std::u16string message = IsChineseUi()
++                               ? u"my-ego 正在操作此窗口"
++                               : u"my-ego is operating this window";
++  if (space_id > 0) {
++    message += u"  #" + base::NumberToString16(space_id);
++  }
++  // Keep trusted controls separate from client-supplied task descriptions.
++  for (const auto* source : {&task_label, &task_state_text}) {
++    const std::u16string value = SanitizeInfoBarText(*source);
++    if (!value.empty()) {
++      message += u"  ·  \u2068" + value + u"\u2069";
++    }
++  }
++  return message;
++}
++
++std::string ResolveDefaultProfileId(ProfileManager* pm) {
++  if (!pm) {
++    return "Default";
++  }
++  const base::FilePath last_used_base =
++      ProfileManager::GetLastUsedProfileBaseName();
++  const std::vector<ProfileAttributesEntry*> entries =
++      pm->GetProfileAttributesStorage().GetAllProfilesAttributes();
++  std::string fallback_default;
++  std::string first_eligible;
++  for (ProfileAttributesEntry* entry : entries) {
++    if (!entry || entry->IsOmitted() || entry->IsEphemeral()) {
++      continue;
++    }
++    const base::FilePath base_name = entry->GetPath().BaseName();
++    const std::string id = base_name.AsUTF8Unsafe();
++    if (id.empty()) {
++      continue;
++    }
++    if (base_name == last_used_base) {
++      return id;
++    }
++    if (id == "Default") {
++      fallback_default = id;
++    }
++    if (first_eligible.empty()) {
++      first_eligible = id;
++    }
++  }
++  if (!fallback_default.empty()) {
++    return fallback_default;
++  }
++  return first_eligible;
++}
++
++}  // namespace
++
++class ChromeBrowserMainExtraPartsEgo::EgoClaimApprovalInfoBarDelegate
++    : public ConfirmInfoBarDelegate {
++ public:
++  EgoClaimApprovalInfoBarDelegate(
++      base::WeakPtr<ChromeBrowserMainExtraPartsEgo> owner,
++      int64_t space_id,
++      std::string client_label,
++      base::OnceCallback<void(bool approved)> done)
++      : owner_(std::move(owner)),
++        space_id_(space_id),
++        client_label_(std::move(client_label)),
++        done_(std::move(done)) {}
++
++  ~EgoClaimApprovalInfoBarDelegate() override {
++    if (owner_) {
++      owner_->claim_infobar_delegates_.erase(this);
++    }
++    Resolve(false);
++  }
++
++  int64_t space_id() const { return space_id_; }
++
++  infobars::InfoBarDelegate::InfoBarIdentifier GetIdentifier() const override {
++    return infobars::InfoBarDelegate::AUTOMATION_INFOBAR_DELEGATE;
++  }
++
++  bool EqualsDelegate(infobars::InfoBarDelegate* delegate) const override {
++    return this == delegate;
++  }
++
++  bool ShouldExpire(const NavigationDetails& details) const override {
++    return false;
++  }
++
++  bool ShouldAnimate() const override { return false; }
++
++  std::u16string GetMessageText() const override {
++    const std::u16string sanitized = SanitizeInfoBarText(client_label_);
++    if (IsChineseUi()) {
++      if (sanitized.empty()) {
++        return u"有自动化程序请求操作这个窗口。只允许你认识的程序。";
++      }
++      return u"有程序请求操作这个窗口。它自称 “\u2068" + sanitized +
++             u"\u2069”，请确认来源。";
++    }
++    if (sanitized.empty()) {
++      return u"An agent requests control of this browser window.";
++    }
++    return u"Agent (self-reported: \"\u2068" + sanitized + u"\u2069" +
++           u"\") requests control of this window.";
++  }
++
++  int GetButtons() const override { return BUTTON_OK | BUTTON_CANCEL; }
++
++  std::u16string GetButtonLabel(InfoBarButton button) const override {
++    if (button == BUTTON_OK) {
++      return IsChineseUi() ? u"允许操作" : u"Allow";
++    }
++    if (button == BUTTON_CANCEL) {
++      return IsChineseUi() ? u"拒绝" : u"Deny";
++    }
++    return ConfirmInfoBarDelegate::GetButtonLabel(button);
++  }
++
++  bool Accept() override {
++    Resolve(true);
++    return true;
++  }
++
++  bool Cancel() override {
++    Resolve(false);
++    return true;
++  }
++
++  void InfoBarDismissed() override {
++    ConfirmInfoBarDelegate::InfoBarDismissed();
++    Resolve(false);
++  }
++
++ private:
++  void Resolve(bool approved) {
++    if (owner_) {
++      owner_->ClearSpaceAttentionFlash(space_id_);
++    }
++    if (done_) {
++      std::move(done_).Run(approved);
++    }
++  }
++
++  base::WeakPtr<ChromeBrowserMainExtraPartsEgo> owner_;
++  int64_t space_id_;
++  std::string client_label_;
++  base::OnceCallback<void(bool approved)> done_;
++};
++
++class ChromeBrowserMainExtraPartsEgo::EgoControlInfoBarDelegate
++    : public ConfirmInfoBarDelegate {
++ public:
++  EgoControlInfoBarDelegate(base::WeakPtr<ChromeBrowserMainExtraPartsEgo> owner,
++                            int64_t space_id,
++                            std::u16string message_text)
++      : owner_(std::move(owner)),
++        space_id_(space_id),
++        message_text_(std::move(message_text)) {}
++
++  ~EgoControlInfoBarDelegate() override {
++    if (owner_) {
++      owner_->owned_infobar_delegates_.erase(this);
++    }
++  }
++
++  int64_t space_id() const { return space_id_; }
++
++  infobars::InfoBarDelegate::InfoBarIdentifier GetIdentifier() const override {
++    return infobars::InfoBarDelegate::AUTOMATION_INFOBAR_DELEGATE;
++  }
++
++  bool ShouldExpire(const NavigationDetails& details) const override {
++    return false;
++  }
++
++  bool ShouldAnimate() const override { return false; }
++
++  std::u16string GetMessageText() const override { return message_text_; }
++
++  int GetButtons() const override { return BUTTON_OK; }
++
++  std::u16string GetButtonLabel(InfoBarButton button) const override {
++    if (button == BUTTON_OK) {
++      return IsChineseUi() ? u"立即接管" : u"Take Over";
++    }
++    return ConfirmInfoBarDelegate::GetButtonLabel(button);
++  }
++
++  bool Accept() override {
++    if (!owner_) {
++      ego_native::EgoShellHost::NotifyPermissionPrompt(
++          space_id_, ego_native::ipc::kReasonManualTakeover);
++      return true;
++    }
++    base::AutoReset<raw_ptr<const infobars::InfoBarDelegate>> guard(
++        &owner_->accepting_delegate_, this);
++    ego_native::EgoShellHost::NotifyPermissionPrompt(
++        space_id_, ego_native::ipc::kReasonManualTakeover);
++    return true;
++  }
++
++  void InfoBarDismissed() override {
++    ConfirmInfoBarDelegate::InfoBarDismissed();
++    if (!owner_) {
++      ego_native::EgoShellHost::NotifyPermissionPrompt(
++          space_id_, ego_native::ipc::kReasonManualTakeover);
++      return;
++    }
++    base::AutoReset<raw_ptr<const infobars::InfoBarDelegate>> guard(
++        &owner_->accepting_delegate_, this);
++    ego_native::EgoShellHost::NotifyPermissionPrompt(
++        space_id_, ego_native::ipc::kReasonManualTakeover);
++  }
++
++ private:
++  base::WeakPtr<ChromeBrowserMainExtraPartsEgo> owner_;
++  int64_t space_id_;
++  std::u16string message_text_;
++};
++
++class ChromeBrowserMainExtraPartsEgo::PendingPopupObserver
++    : public TabStripModelObserver {
++ public:
++  PendingPopupObserver(ChromeBrowserMainExtraPartsEgo* owner,
++                       BrowserWindowInterface* browser)
++      : owner_(owner), browser_(browser) {
++    if (browser_ && browser_->GetTabStripModel()) {
++      observed_tab_strip_model_ = browser_->GetTabStripModel();
++      observed_tab_strip_model_->AddObserver(this);
++    }
++    if (browser_) {
++      close_subscription_ = browser_->RegisterBrowserDidClose(
++          base::BindRepeating(
++              [](base::WeakPtr<ChromeBrowserMainExtraPartsEgo> self,
++                 BrowserWindowInterface* bwi) {
++                if (self) {
++                  self->RemovePendingPopupObserver(bwi);
++                }
++              },
++              owner_->weak_factory_.GetWeakPtr()));
++    }
++  }
++
++  ~PendingPopupObserver() override {
++    if (observed_tab_strip_model_) {
++      observed_tab_strip_model_->RemoveObserver(this);
++      observed_tab_strip_model_ = nullptr;
++    }
++  }
++
++  BrowserWindowInterface* browser() const { return browser_.get(); }
++
++  void OnTabStripModelChanged(
++      TabStripModel* tab_strip_model,
++      const TabStripModelChange& change,
++      const TabStripSelectionChange& selection) override {
++    if (!owner_ || !browser_ ||
++        change.type() != TabStripModelChange::kInserted) {
++      return;
++    }
++    for (const auto& item : change.GetInsert()->contents) {
++      if (!item.contents) {
++        continue;
++      }
++      const int64_t space_id = owner_->FindAgentSpaceForOpener(item.contents);
++      BrowserWindowInterface* target_browser = browser_.get();
++      if (space_id > 0) {
++        owner_->AttachPopupBrowserToSpace(space_id, target_browser);
++      }
++      owner_->RemovePendingPopupObserver(target_browser);
++      return;
++    }
++  }
++
++  void OnTabStripModelDestroyed(TabStripModel* tab_strip_model) override {
++    if (observed_tab_strip_model_ == tab_strip_model) {
++      observed_tab_strip_model_ = nullptr;
++    }
++    BrowserWindowInterface* target_browser = browser_.get();
++    browser_ = nullptr;
++    if (owner_ && target_browser) {
++      owner_->RemovePendingPopupObserver(target_browser);
++    }
++  }
++
++ private:
++  raw_ptr<ChromeBrowserMainExtraPartsEgo> owner_ = nullptr;
++  raw_ptr<BrowserWindowInterface> browser_ = nullptr;
++  raw_ptr<TabStripModel> observed_tab_strip_model_ = nullptr;
++  base::CallbackListSubscription close_subscription_;
++};
++
++struct ChromeBrowserMainExtraPartsEgo::PopupBrowserState
++    : public TabStripModelObserver {
++  PopupBrowserState(ChromeBrowserMainExtraPartsEgo* owner,
++                    int64_t space_id,
++                    BrowserWindowInterface* browser_in)
++      : owner_(owner), space_id_(space_id), browser(browser_in) {
++    if (browser && browser->GetTabStripModel()) {
++      observed_tab_strip_model_ = browser->GetTabStripModel();
++      observed_tab_strip_model_->AddObserver(this);
++    }
++    if (browser) {
++      close_subscription = browser->RegisterBrowserDidClose(
++          base::BindRepeating(
++              [](base::WeakPtr<ChromeBrowserMainExtraPartsEgo> self,
++                 int64_t id,
++                 BrowserWindowInterface* bwi) {
++                if (self) {
++                  self->OnPopupBrowserClosed(id, bwi);
++                }
++              },
++              owner_->weak_factory_.GetWeakPtr(), space_id));
++    }
++  }
++
++  ~PopupBrowserState() override {
++    if (observed_tab_strip_model_) {
++      observed_tab_strip_model_->RemoveObserver(this);
++      observed_tab_strip_model_ = nullptr;
++    }
++  }
++
++  void OnTabStripModelChanged(
++      TabStripModel* tab_strip_model,
++      const TabStripModelChange& change,
++      const TabStripSelectionChange& selection) override {
++    if (!owner_) {
++      return;
++    }
++    bool metadata_dirty = selection.active_tab_changed();
++    switch (change.type()) {
++      case TabStripModelChange::kInserted:
++        metadata_dirty = true;
++        for (const auto& item : change.GetInsert()->contents) {
++          if (item.contents) {
++            owner_->AttachWebContents(space_id_, item.contents);
++          }
++        }
++        break;
++      case TabStripModelChange::kRemoved:
++        metadata_dirty = true;
++        for (const auto& item : change.GetRemove()->contents) {
++          if (item.contents) {
++            owner_->DetachWebContents(space_id_, item.contents);
++          }
++        }
++        break;
++      case TabStripModelChange::kReplaced: {
++        metadata_dirty = true;
++        const auto* replace = change.GetReplace();
++        if (replace->old_contents) {
++          owner_->DetachWebContents(space_id_, replace->old_contents);
++        }
++        if (replace->new_contents) {
++          owner_->AttachWebContents(space_id_, replace->new_contents);
++        }
++        break;
++      }
++      case TabStripModelChange::kMoved:
++        metadata_dirty = true;
++        break;
++      case TabStripModelChange::kSelectionOnly:
++        break;
++    }
++    if (metadata_dirty) {
++      owner_->NotifySpaceTabsChanged(space_id_);
++    }
++  }
++
++  void OnTabStripModelDestroyed(TabStripModel* tab_strip_model) override {
++    if (observed_tab_strip_model_ == tab_strip_model) {
++      observed_tab_strip_model_ = nullptr;
++    }
++    browser = nullptr;
++  }
++
++  raw_ptr<ChromeBrowserMainExtraPartsEgo> owner_ = nullptr;
++  int64_t space_id_ = 0;
++  raw_ptr<BrowserWindowInterface> browser = nullptr;
++  raw_ptr<TabStripModel> observed_tab_strip_model_ = nullptr;
++  base::CallbackListSubscription close_subscription;
++};
++
++struct ChromeBrowserMainExtraPartsEgo::SpaceBrowserState
++    : public TabStripModelObserver
++#if defined(TOOLKIT_VIEWS)
++    ,
++      public views::WidgetObserver
++#endif
++{
++  SpaceBrowserState(
++      ChromeBrowserMainExtraPartsEgo* owner,
++      int64_t space_id,
++      BrowserWindowInterface* browser_in,
++      bool is_agent_space_in,
++      std::optional<tab_groups::TabGroupId> tab_group_id_in = std::nullopt)
++      : owner_(owner),
++        space_id_(space_id),
++        browser(browser_in),
++        is_agent_space(is_agent_space_in),
++        tab_group_id(std::move(tab_group_id_in)) {
++    if (browser && browser->GetTabStripModel()) {
++      observed_tab_strip_model_ = browser->GetTabStripModel();
++      observed_tab_strip_model_->AddObserver(this);
++    }
++#if defined(TOOLKIT_VIEWS)
++    if (browser && browser->GetWindow()) {
++      if (gfx::NativeWindow native_win =
++              browser->GetWindow()->GetNativeWindow()) {
++        if (views::Widget* host_widget =
++                views::Widget::GetWidgetForNativeWindow(native_win)) {
++          widget_observation_.Observe(host_widget);
++        }
++      }
++    }
++#endif
++  }
++
++  ~SpaceBrowserState() override {
++    popup_browsers.clear();
++#if defined(TOOLKIT_VIEWS)
++    widget_observation_.Reset();
++    highlight_timer.Stop();
++    highlight_widget.reset();
++#endif
++    if (observed_tab_strip_model_) {
++      observed_tab_strip_model_->RemoveObserver(this);
++      observed_tab_strip_model_ = nullptr;
++    }
++  }
++
++  void OnTabStripModelChanged(
++      TabStripModel* tab_strip_model,
++      const TabStripModelChange& change,
++      const TabStripSelectionChange& selection) override {
++    if (!owner_) {
++      return;
++    }
++    if (tab_group_id) {
++      bool metadata_dirty = false;
++      switch (change.type()) {
++        case TabStripModelChange::kInserted:
++          for (const auto& item : change.GetInsert()->contents) {
++            if (item.contents &&
++                tab_strip_model->GetTabGroupForTab(item.index) ==
++                    *tab_group_id) {
++              owner_->AttachWebContents(space_id_, item.contents);
++              metadata_dirty = true;
++            }
++          }
++          break;
++        case TabStripModelChange::kRemoved:
++          for (const auto& item : change.GetRemove()->contents) {
++            if (item.contents && owned_web_contents.contains(item.contents)) {
++              owner_->DetachWebContents(space_id_, item.contents);
++              metadata_dirty = true;
++            }
++          }
++          break;
++        case TabStripModelChange::kReplaced: {
++          const auto* replace = change.GetReplace();
++          const bool old_owned =
++              replace->old_contents &&
++              owned_web_contents.contains(replace->old_contents);
++          const bool new_in_group =
++              replace->new_contents &&
++              tab_strip_model->GetTabGroupForTab(replace->index) ==
++                  *tab_group_id;
++          if (old_owned || new_in_group) {
++            if (replace->old_contents) {
++              owner_->DetachWebContents(space_id_, replace->old_contents);
++            }
++            if (replace->new_contents && new_in_group) {
++              owner_->AttachWebContents(space_id_, replace->new_contents);
++            }
++            metadata_dirty = true;
++          }
++          break;
++        }
++        case TabStripModelChange::kMoved: {
++          const auto* move = change.GetMove();
++          if (move && move->contents &&
++              owned_web_contents.contains(move->contents)) {
++            metadata_dirty = true;
++          }
++          break;
++        }
++        case TabStripModelChange::kSelectionOnly:
++          if (selection.active_tab_changed()) {
++            tabs::TabInterface* old_tab =
++                selection.old_state.active_tab_handle().Get();
++            tabs::TabInterface* new_tab =
++                selection.new_state.active_tab_handle().Get();
++            content::WebContents* old_wc =
++                old_tab ? old_tab->GetContents() : nullptr;
++            content::WebContents* new_wc =
++                new_tab ? new_tab->GetContents() : nullptr;
++            if ((old_wc && owned_web_contents.contains(old_wc)) ||
++                (new_wc && owned_web_contents.contains(new_wc))) {
++              metadata_dirty = true;
++            }
++          }
++          break;
++      }
++      if (metadata_dirty) {
++        owner_->NotifySpaceTabsChanged(space_id_);
++      }
++      return;
++    }
++
++    bool metadata_dirty = selection.active_tab_changed();
++    switch (change.type()) {
++      case TabStripModelChange::kInserted:
++        metadata_dirty = true;
++        for (const auto& item : change.GetInsert()->contents) {
++          if (item.contents) {
++            owner_->AttachWebContents(space_id_, item.contents);
++          }
++        }
++        break;
++      case TabStripModelChange::kRemoved:
++        metadata_dirty = true;
++        for (const auto& item : change.GetRemove()->contents) {
++          if (item.contents) {
++            owner_->DetachWebContents(space_id_, item.contents);
++          }
++        }
++        break;
++      case TabStripModelChange::kReplaced: {
++        metadata_dirty = true;
++        const auto* replace = change.GetReplace();
++        if (replace->old_contents) {
++          owner_->DetachWebContents(space_id_, replace->old_contents);
++        }
++        if (replace->new_contents) {
++          owner_->AttachWebContents(space_id_, replace->new_contents);
++        }
++        break;
++      }
++      case TabStripModelChange::kMoved:
++        metadata_dirty = true;
++        break;
++      case TabStripModelChange::kSelectionOnly:
++        break;
++    }
++    if (metadata_dirty) {
++      owner_->NotifySpaceTabsChanged(space_id_);
++    }
++  }
++
++  void TabGroupedStateChanged(
++      TabStripModel* tab_strip_model,
++      std::optional<tab_groups::TabGroupId> old_group,
++      std::optional<tab_groups::TabGroupId> new_group,
++      tabs::TabHandle tab) override {
++    if (!owner_ || !tab_group_id) {
++      return;
++    }
++    content::WebContents* wc = tab.Get() ? tab.Get()->GetContents() : nullptr;
++    if (!wc) {
++      return;
++    }
++    if (new_group == *tab_group_id && old_group != *tab_group_id) {
++      owner_->AttachWebContents(space_id_, wc);
++      owner_->NotifySpaceTabsChanged(space_id_);
++    } else if (old_group == *tab_group_id && new_group != *tab_group_id) {
++      owner_->DetachWebContents(space_id_, wc);
++      owner_->NotifySpaceTabsChanged(space_id_);
++    }
++  }
++
++  void OnTabGroupChanged(const TabGroupChange& change) override {
++    if (!owner_ || !tab_group_id || change.group != *tab_group_id) {
++      return;
++    }
++    if (change.type == TabGroupChange::kClosed) {
++      owner_->OnSpaceWindowClosed(space_id_);
++      return;
++    }
++  }
++
++  void OnTabStripModelDestroyed(TabStripModel* tab_strip_model) override {
++    if (observed_tab_strip_model_ == tab_strip_model) {
++      observed_tab_strip_model_ = nullptr;
++    }
++    browser = nullptr;
++  }
++
++#if defined(TOOLKIT_VIEWS)
++  // views::WidgetObserver:
++  void OnWidgetDestroyed(views::Widget* widget) override {
++    widget_observation_.Reset();
++  }
++
++  void OnWidgetActivationChanged(views::Widget* widget, bool active) override {
++    if (active && owner_) {
++      owner_->ClearSpaceAttentionFlash(space_id_);
++    }
++  }
++
++  void OnWidgetChildAdded(views::Widget* widget,
++                          views::Widget* child) override {
++    if (!owner_ || !agent_controlled || !child) {
++      return;
++    }
++    if (child == highlight_widget.get() ||
++        child->GetName() == "EgoMouseHighlight") {
++      return;
++    }
++    if (!child->IsModal()) {
++      return;
++    }
++    if (widget && !widget->IsActive() && child->IsActive()) {
++      child->Deactivate();
++    }
++    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
++        FROM_HERE,
++        base::BindOnce(&SpaceBrowserState::CheckModalChildWidget,
++                       weak_factory_.GetWeakPtr(), child->GetWeakPtr()));
++  }
++
++  void OnWidgetWindowModalVisibilityChanged(views::Widget* widget,
++                                            bool visible) override {
++    if (!owner_ || !agent_controlled || !visible || !widget ||
++        !widget->GetNativeView()) {
++      return;
++    }
++    // This notification names only the parent. Capture the actual child now.
++    // A beforeunload prompt can be dismissed before the posted check runs.
++    // Never infer a new permission prompt from a stale visibility event.
++    for (views::Widget* child :
++         views::Widget::GetAllOwnedWidgets(widget->GetNativeView())) {
++      if (child && child->parent() == widget && child->IsModal()) {
++        base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
++            FROM_HERE,
++            base::BindOnce(&SpaceBrowserState::CheckModalChildWidget,
++                           weak_factory_.GetWeakPtr(), child->GetWeakPtr()));
++      }
++    }
++  }
++
++  void CheckModalChildWidget(base::WeakPtr<views::Widget> child) {
++    if (!owner_ || !agent_controlled) {
++      return;
++    }
++    if (!child || child->IsClosed() || !child->IsVisible() ||
++        !child->IsModal() || !child->parent() ||
++        !widget_observation_.IsObservingSource(child->parent())) {
++      return;
++    }
++    content::WebContents* active_wc = owner_->GetActiveWebContents(space_id_);
++    if (HasActiveJavaScriptDialog(active_wc)) {
++      return;
++    }
++    ego_native::EgoShellHost::NotifyPermissionPrompt(
++        space_id_, ego_native::ipc::kReasonPermissionPrompt);
++  }
++#endif
++
++  raw_ptr<ChromeBrowserMainExtraPartsEgo> owner_ = nullptr;
++  int64_t space_id_ = 0;
++  raw_ptr<BrowserWindowInterface> browser = nullptr;
++  bool is_agent_space = false;
++  std::optional<tab_groups::TabGroupId> tab_group_id;
++  base::flat_set<raw_ptr<content::WebContents>> owned_web_contents;
++  std::vector<std::unique_ptr<PopupBrowserState>> popup_browsers;
++  raw_ptr<TabStripModel> observed_tab_strip_model_ = nullptr;
++  bool agent_controlled = false;
++  bool background_managed = false;
++  bool surfaced_for_user = false;
++  bool attention_flashed = false;
++  std::string task_label;
++  std::string task_state_text;
++  base::CallbackListSubscription close_subscription;
++#if defined(USE_AURA)
++  std::unique_ptr<aura::WindowOcclusionTracker::ScopedForceVisible>
++      force_visible;
++#endif
++#if defined(TOOLKIT_VIEWS)
++  std::unique_ptr<views::Widget> highlight_widget;
++  base::OneShotTimer highlight_timer;
++  base::ScopedObservation<views::Widget, views::WidgetObserver>
++      widget_observation_{this};
++  base::WeakPtrFactory<SpaceBrowserState> weak_factory_{this};
++#endif
++};
++
++ChromeBrowserMainExtraPartsEgo::ChromeBrowserMainExtraPartsEgo() = default;
++ChromeBrowserMainExtraPartsEgo::~ChromeBrowserMainExtraPartsEgo() = default;
++
++void ChromeBrowserMainExtraPartsEgo::PostProfileInit(Profile* profile,
++                                                     bool is_initial_profile) {
++  if (profile && !profile_observations_.IsObservingSource(profile)) {
++    profile_observations_.AddObservation(profile);
++  }
++  if (is_initial_profile && !initial_profile_) {
++    initial_profile_ = profile;
++  }
++}
++
++void ChromeBrowserMainExtraPartsEgo::OnProfileWillBeDestroyed(Profile* profile) {
++  if (profile_observations_.IsObservingSource(profile)) {
++    profile_observations_.RemoveObservation(profile);
++  }
++  pending_ephemeral_disposals_.erase(profile);
++  group_host_browsers_.erase(profile);
++  if (initial_profile_keep_alive_ &&
++      initial_profile_keep_alive_->profile() == profile) {
++    initial_profile_keep_alive_.reset();
++  }
++  if (initial_profile_ == profile) {
++    initial_profile_ = nullptr;
++  }
++  ego_native::EgoShellHost::OnProfileDestroyed(profile);
++}
++
++void ChromeBrowserMainExtraPartsEgo::PreMainMessageLoopRun() {
++  const base::CommandLine* cmd = base::CommandLine::ForCurrentProcess();
++  if (!cmd || !cmd->HasSwitch(ego_native::kEgoPipeSwitch)) {
++    return;
++  }
++
++  // Resolve background task window mode.
++  // Precedence: `--ego-visible-tasks` always wins and disables background mode.
++  if (cmd->HasSwitch(kEgoVisibleTasksSwitch)) {
++    background_task_mode_ = BackgroundTaskMode::kDisabled;
++  } else if (cmd->HasSwitch(kEgoBackgroundTasksSwitch)) {
++    const std::string val = base::ToLowerASCII(base::TrimWhitespaceASCII(
++        cmd->GetSwitchValueASCII(kEgoBackgroundTasksSwitch), base::TRIM_ALL));
++    if (val == "0" || val == "false" || val == "off" || val == "visible") {
++      background_task_mode_ = BackgroundTaskMode::kDisabled;
++    } else {
++      // Bare flag, "1", "true", "on", "inactive", "noactivate", or unknown
++      // values fail safe to inactive bottom-Z-order windows to preserve full
++      // client/viewport bounds. Minimizing can stall compositor updates.
++      background_task_mode_ = BackgroundTaskMode::kInactive;
++    }
++  } else {
++    background_task_mode_ = BackgroundTaskMode::kDisabled;
++  }
++
++  // Keep chrome.exe running while agent TaskSpace windows are closed or recreated.
++  keep_alive_ = std::make_unique<ScopedKeepAlive>(
++      KeepAliveOrigin::BACKGROUND_MODE_MANAGER, KeepAliveRestartOption::DISABLED);
++
++  if (!initial_profile_ && g_browser_process &&
++      g_browser_process->profile_manager()) {
++    initial_profile_ = ProfileManager::GetLastUsedProfileAllowedByPolicy();
++  }
++  if (initial_profile_ && !initial_profile_->IsOffTheRecord()) {
++    initial_profile_keep_alive_ = ScopedProfileKeepAlive::TryAcquire(
++        initial_profile_, ProfileKeepAliveOrigin::kBackgroundMode);
++  }
++
++  ego_native::ShellWindowOps ops;
++  ops.browser_version = "0.3.0-myego-chrome";
++  ops.list_profiles = base::BindRepeating(
++      [](base::WeakPtr<ChromeBrowserMainExtraPartsEgo> self) -> base::ListValue {
++        return self ? self->ListProfiles() : base::ListValue();
++      },
++      weak_factory_.GetWeakPtr());
++  ops.resolve_profile = base::BindRepeating(
++      [](base::WeakPtr<ChromeBrowserMainExtraPartsEgo> self,
++         const std::string& profile_id) -> content::BrowserContext* {
++        return self ? self->ResolveProfile(profile_id) : nullptr;
++      },
++      weak_factory_.GetWeakPtr());
++  ops.create_space_tab = base::BindRepeating(
++      [](base::WeakPtr<ChromeBrowserMainExtraPartsEgo> self,
++         int64_t space_id,
++         content::BrowserContext* ctx,
++         const GURL& url,
++         const std::string& task_label) -> content::WebContents* {
++        return self ? self->CreateSpaceTab(space_id, ctx, url, task_label)
++                    : nullptr;
++      },
++      weak_factory_.GetWeakPtr());
++  ops.close_space = base::BindRepeating(
++      &ChromeBrowserMainExtraPartsEgo::CloseSpace, weak_factory_.GetWeakPtr());
++  ops.list_space_web_contents = base::BindRepeating(
++      [](base::WeakPtr<ChromeBrowserMainExtraPartsEgo> self,
++         int64_t space_id) -> std::vector<content::WebContents*> {
++        return self ? self->ListSpaceWebContents(space_id)
++                    : std::vector<content::WebContents*>();
++      },
++      weak_factory_.GetWeakPtr());
++  ops.get_active_web_contents = base::BindRepeating(
++      [](base::WeakPtr<ChromeBrowserMainExtraPartsEgo> self,
++         int64_t space_id) -> content::WebContents* {
++        return self ? self->GetActiveWebContents(space_id) : nullptr;
++      },
++      weak_factory_.GetWeakPtr());
++  ops.attach_web_contents = base::BindRepeating(
++      &ChromeBrowserMainExtraPartsEgo::AttachWebContents,
++      weak_factory_.GetWeakPtr());
++  ops.set_space_visibility = base::BindRepeating(
++      &ChromeBrowserMainExtraPartsEgo::SetSpaceVisibility,
++      weak_factory_.GetWeakPtr());
++  ops.select_background_tab = base::BindRepeating(
++      [](base::WeakPtr<ChromeBrowserMainExtraPartsEgo> self, int64_t id,
++         content::WebContents* wc) -> std::optional<bool> {
++        if (!self) {
++          return false;
++        }
++        return self->SelectBackgroundTab(id, wc);
++      },
++      weak_factory_.GetWeakPtr());
++  ops.set_agent_task_state = base::BindRepeating(
++      &ChromeBrowserMainExtraPartsEgo::SetAgentTaskState,
++      weak_factory_.GetWeakPtr());
++  ops.highlight_mouse = base::BindRepeating(
++      &ChromeBrowserMainExtraPartsEgo::HighlightMouse,
++      weak_factory_.GetWeakPtr());
++  ops.request_claim_approval = base::BindRepeating(
++      &ChromeBrowserMainExtraPartsEgo::RequestClaimApproval,
++      weak_factory_.GetWeakPtr());
++  ops.create_ephemeral_profile = base::BindRepeating(
++      [](base::WeakPtr<ChromeBrowserMainExtraPartsEgo> self,
++         content::BrowserContext* base_ctx) -> content::BrowserContext* {
++        return self ? self->CreateEphemeralProfile(base_ctx) : nullptr;
++      },
++      weak_factory_.GetWeakPtr());
++  ops.destroy_ephemeral_profile = base::BindRepeating(
++      &ChromeBrowserMainExtraPartsEgo::DestroyEphemeralProfile,
++      weak_factory_.GetWeakPtr());
++  ops.open_user_window = base::BindRepeating(
++      [](base::WeakPtr<ChromeBrowserMainExtraPartsEgo> self,
++         content::BrowserContext* ctx,
++         const GURL& url) -> bool {
++        return self ? self->OpenUserWindow(ctx, url) : false;
++      },
++      weak_factory_.GetWeakPtr());
++  ops.create_space_tab_in_group = base::BindRepeating(
++      [](base::WeakPtr<ChromeBrowserMainExtraPartsEgo> self,
++         int64_t space_id,
++         content::BrowserContext* ctx,
++         const GURL& url,
++         const std::string& group_title) -> content::WebContents* {
++        return self ? self->CreateSpaceTabInGroup(space_id, ctx, url,
++                                                  group_title)
++                    : nullptr;
++      },
++      weak_factory_.GetWeakPtr());
++  ops.on_browser_close = base::BindRepeating(
++      [](base::WeakPtr<ChromeBrowserMainExtraPartsEgo> self) {
++        if (self) {
++          self->initial_profile_keep_alive_.reset();
++          self->keep_alive_.reset();
++        }
++      },
++      weak_factory_.GetWeakPtr());
++
++  ego_native::EgoShellHost::StartFromCommandLine(initial_profile_,
++                                                   std::move(ops));
++
++  if (auto* collection = GlobalBrowserCollection::GetInstance()) {
++    collection->ForEach(
++        [this](BrowserWindowInterface* browser) {
++          RegisterUserBrowserIfNeeded(browser);
++          return true;
++        },
++        BrowserCollection::Order::kCreation);
++    browser_collection_observation_.Observe(collection);
++  }
++}
++
++void ChromeBrowserMainExtraPartsEgo::PostMainMessageLoopRun() {
++  shutting_down_ = true;
++  browser_collection_observation_.Reset();
++  profile_observations_.RemoveAllObservations();
++  pending_popup_observers_.clear();
++  ego_native::EgoShellHost::ShutdownGlobal();
++  space_browsers_.clear();
++  group_host_browsers_.clear();
++  pending_ephemeral_disposals_.clear();
++  initial_profile_keep_alive_.reset();
++  keep_alive_.reset();
++  initial_profile_ = nullptr;
++}
++
++void ChromeBrowserMainExtraPartsEgo::OnBrowserCreated(
++    BrowserWindowInterface* browser) {
++  RegisterUserBrowserIfNeeded(browser);
++}
++
++void ChromeBrowserMainExtraPartsEgo::OnBrowserClosed(
++    BrowserWindowInterface* browser) {
++  if (!browser) {
++    return;
++  }
++  RemovePendingPopupObserver(browser);
++
++  for (auto it = group_host_browsers_.begin();
++       it != group_host_browsers_.end();) {
++    if (it->second == browser) {
++      it = group_host_browsers_.erase(it);
++    } else {
++      ++it;
++    }
++  }
++
++  std::vector<int64_t> popup_owner_spaces;
++  for (const auto& [space_id, state] : space_browsers_) {
++    if (!state) {
++      continue;
++    }
++    for (const auto& popup : state->popup_browsers) {
++      if (popup && popup->browser == browser) {
++        popup_owner_spaces.push_back(space_id);
++        break;
++      }
++    }
++  }
++  for (int64_t space_id : popup_owner_spaces) {
++    OnPopupBrowserClosed(space_id, browser);
++  }
++
++  std::vector<int64_t> closed_space_ids;
++  for (const auto& [space_id, state] : space_browsers_) {
++    if (state && state->browser == browser) {
++      closed_space_ids.push_back(space_id);
++    }
++  }
++  for (int64_t space_id : closed_space_ids) {
++    OnSpaceWindowClosed(space_id);
++  }
++
++  TryDisposePendingEphemeralProfile(browser->GetProfile());
++}
++
++base::ListValue ChromeBrowserMainExtraPartsEgo::ListProfiles() {
++  base::ListValue out;
++  if (!g_browser_process || !g_browser_process->profile_manager()) {
++    return out;
++  }
++  ProfileManager* pm = g_browser_process->profile_manager();
++  const std::string default_id = ResolveDefaultProfileId(pm);
++  const std::vector<ProfileAttributesEntry*> entries =
++      pm->GetProfileAttributesStorage().GetAllProfilesAttributes();
++  for (ProfileAttributesEntry* entry : entries) {
++    if (!entry || entry->IsOmitted() || entry->IsEphemeral()) {
++      continue;
++    }
++    const base::FilePath base_name = entry->GetPath().BaseName();
++    const std::string id = base_name.AsUTF8Unsafe();
++    if (id.empty()) {
++      continue;
++    }
++    std::string name = base::UTF16ToUTF8(entry->GetName());
++    if (name.empty()) {
++      name = id;
++    }
++    base::DictValue item;
++    item.Set("id", id);
++    item.Set("name", name);
++    item.Set("isDefault", id == default_id);
++    out.Append(std::move(item));
++  }
++  return out;
++}
++
++content::BrowserContext* ChromeBrowserMainExtraPartsEgo::ResolveProfile(
++    const std::string& profile_id) {
++  Profile* resolved = nullptr;
++  if (!g_browser_process || !g_browser_process->profile_manager()) {
++    if (profile_id.empty() || profile_id == "default" ||
++        profile_id == "Default") {
++      resolved = initial_profile_.get();
++    }
++    ObserveProfileIfNeeded(resolved);
++    return resolved;
++  }
++  ProfileManager* pm = g_browser_process->profile_manager();
++  const std::string target_id =
++      (profile_id.empty() || profile_id == "default")
++          ? ResolveDefaultProfileId(pm)
++          : profile_id;
++  if (target_id.empty()) {
++    if (profile_id.empty() || profile_id == "default") {
++      resolved = initial_profile_.get();
++    }
++    ObserveProfileIfNeeded(resolved);
++    return resolved;
++  }
++  const std::vector<ProfileAttributesEntry*> entries =
++      pm->GetProfileAttributesStorage().GetAllProfilesAttributes();
++  for (ProfileAttributesEntry* entry : entries) {
++    if (!entry || entry->IsOmitted() || entry->IsEphemeral()) {
++      continue;
++    }
++    if (entry->GetPath().BaseName().AsUTF8Unsafe() == target_id) {
++      resolved = pm->GetProfile(entry->GetPath());
++      ObserveProfileIfNeeded(resolved);
++      return resolved;
++    }
++  }
++  if ((profile_id.empty() || profile_id == "default" ||
++       profile_id == "Default") &&
++      initial_profile_) {
++    resolved = initial_profile_.get();
++  }
++  ObserveProfileIfNeeded(resolved);
++  return resolved;
++}
++
++content::BrowserContext* ChromeBrowserMainExtraPartsEgo::CreateEphemeralProfile(
++    content::BrowserContext* base_ctx) {
++  Profile* base_profile =
++      base_ctx ? Profile::FromBrowserContext(base_ctx) : initial_profile_.get();
++  if (!base_profile) {
++    return nullptr;
++  }
++  Profile* original = base_profile->GetOriginalProfile();
++  if (!original || original->IsOffTheRecord()) {
++    return nullptr;
++  }
++  ObserveProfileIfNeeded(original);
++  Profile* otr = original->GetOffTheRecordProfile(
++      Profile::OTRProfileID::CreateUniqueForDevTools(),
++      /*create_if_needed=*/true);
++  ObserveProfileIfNeeded(otr);
++  return otr;
++}
++
++void ChromeBrowserMainExtraPartsEgo::DestroyEphemeralProfile(
++    content::BrowserContext* ephemeral_ctx) {
++  if (!ephemeral_ctx) {
++    return;
++  }
++  Profile* profile = Profile::FromBrowserContext(ephemeral_ctx);
++  if (!profile || !profile->IsOffTheRecord() ||
++      profile == profile->GetOriginalProfile() ||
++      !profile->GetOTRProfileID().IsDevTools()) {
++    return;
++  }
++
++  group_host_browsers_.erase(profile);
++
++  bool has_open_browser = false;
++  if (auto* collection = GlobalBrowserCollection::GetInstance()) {
++    collection->ForEach(
++        [profile, &has_open_browser](BrowserWindowInterface* browser) {
++          if (browser && browser->GetProfile() == profile) {
++            has_open_browser = true;
++            if (browser->GetWindow() && !browser->IsDeleteScheduled()) {
++              browser->GetWindow()->Close();
++            }
++          }
++          return true;
++        },
++        BrowserCollection::Order::kCreation);
++  }
++
++  if (has_open_browser) {
++    pending_ephemeral_disposals_.insert(profile);
++    return;
++  }
++
++  if (profile_observations_.IsObservingSource(profile)) {
++    profile_observations_.RemoveObservation(profile);
++  }
++  pending_ephemeral_disposals_.erase(profile);
++
++  if (shutting_down_) {
++    return;
++  }
++  if (base::SingleThreadTaskRunner::HasCurrentDefault()) {
++    base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
++        FROM_HERE,
++        base::BindOnce(
++            [](base::WeakPtr<Profile> weak_profile) {
++              if (Profile* p = weak_profile.get()) {
++                ProfileDestroyer::DestroyOTRProfileWhenAppropriate(p);
++              }
++            },
++            profile->GetWeakPtr()));
++  } else {
++    ProfileDestroyer::DestroyOTRProfileWhenAppropriate(profile);
++  }
++}
++
++bool ChromeBrowserMainExtraPartsEgo::OpenUserWindow(
++    content::BrowserContext* ctx,
++    const GURL& url) {
++  Profile* profile =
++      ctx ? Profile::FromBrowserContext(ctx) : initial_profile_.get();
++  if (!profile) {
++    return false;
++  }
++  ObserveProfileIfNeeded(profile);
++
++  BrowserWindowCreateParams params(profile, /*from_user_gesture=*/true);
++  BrowserWindowInterface* browser = CreateBrowserWindow(std::move(params));
++  if (!browser) {
++    return false;
++  }
++  const GURL target_url =
++      (url.is_valid() && !url.is_empty()) ? url : GURL("about:blank");
++  content::WebContents* wc = chrome::AddAndReturnTabAt(
++      browser, target_url, /*index=*/-1, /*foreground=*/true);
++  if (browser->GetWindow()) {
++    browser->GetWindow()->Show();
++  }
++  return wc != nullptr;
++}
++
++content::WebContents* ChromeBrowserMainExtraPartsEgo::CreateSpaceTab(
++    int64_t space_id,
++    content::BrowserContext* ctx,
++    const GURL& url,
++    const std::string& task_label) {
++  Profile* profile = ctx ? Profile::FromBrowserContext(ctx)
++                         : initial_profile_.get();
++  if (!profile) {
++    return nullptr;
++  }
++  ObserveProfileIfNeeded(profile);
++
++  auto it = space_browsers_.find(space_id);
++  if (it == space_browsers_.end() || !it->second || !it->second->browser) {
++    BrowserWindowCreateParams params(
++        profile,
++        /*from_user_gesture=*/background_task_mode_ ==
++            BackgroundTaskMode::kDisabled);
++    const size_t slot = next_window_stagger_slot_++;
++    params.initial_bounds =
++        gfx::Rect(40 + static_cast<int>(slot % 6) * 32,
++                  40 + static_cast<int>(slot % 6) * 28, 1280, 930);
++    params.omit_from_session_restore = true;
++    params.should_trigger_session_restore = false;
++    BrowserWindowInterface* browser = nullptr;
++    {
++      base::AutoReset<bool> creating_guard(&creating_agent_browser_, true);
++      browser = CreateBrowserWindow(std::move(params));
++    }
++    if (!browser) {
++      return nullptr;
++    }
++
++    auto state = std::make_unique<SpaceBrowserState>(this, space_id, browser,
++                                                     /*is_agent_space=*/true);
++    state->task_label = task_label;
++    state->background_managed =
++        (background_task_mode_ != BackgroundTaskMode::kDisabled);
++    state->close_subscription = browser->RegisterBrowserDidClose(
++        base::BindRepeating(
++            [](base::WeakPtr<ChromeBrowserMainExtraPartsEgo> self,
++               int64_t id,
++               BrowserWindowInterface* /*bwi*/) {
++              if (self) {
++                self->OnSpaceWindowClosed(id);
++              }
++            },
++            weak_factory_.GetWeakPtr(), space_id));
++
++    space_browsers_[space_id] = std::move(state);
++    if (background_task_mode_ == BackgroundTaskMode::kInactive) {
++      PushWindowToBackgroundIfEligible(browser, space_id);
++    }
++    // Always pass kShowWindowInactive explicitly so browser_navigator.cc does
++    // not promote an empty new window from kNoAction to focus-stealing kShowWindow.
++    content::WebContents* wc = chrome::AddAndReturnTabAt(
++        browser, url, /*index=*/-1, /*foreground=*/true,
++        /*group=*/std::nullopt, /*pinned=*/false,
++        NavigateParams::WindowAction::kShowWindowInactive);
++    if (background_task_mode_ == BackgroundTaskMode::kInactive) {
++      PushWindowToBackgroundIfEligible(browser, space_id);
++    }
++    return wc;
++  }
++
++  BrowserWindowInterface* browser = it->second->browser;
++  return chrome::AddAndReturnTabAt(
++      browser, url, /*index=*/-1,
++      ShouldActivateNewTabInBrowser(browser, space_id),
++      it->second->tab_group_id, /*pinned=*/false,
++      NavigateParams::WindowAction::kShowWindowInactive);
++}
++
++content::WebContents* ChromeBrowserMainExtraPartsEgo::CreateSpaceTabInGroup(
++    int64_t space_id,
++    content::BrowserContext* ctx,
++    const GURL& url,
++    const std::string& group_title) {
++  Profile* profile =
++      ctx ? Profile::FromBrowserContext(ctx) : initial_profile_.get();
++  if (!profile) {
++    return nullptr;
++  }
++  ObserveProfileIfNeeded(profile);
++
++  auto apply_group_visuals = [](TabStripModel* tsm,
++                                const tab_groups::TabGroupId& gid,
++                                int64_t id,
++                                const std::string& title) {
++    if (!tsm || !tsm->group_model() || !tsm->group_model()->ContainsTabGroup(gid)) {
++      return;
++    }
++    TabGroup* tab_group = tsm->group_model()->GetTabGroup(gid);
++    if (!tab_group || !tab_group->visual_data()) {
++      return;
++    }
++    tab_groups::TabGroupVisualData visual_data = *tab_group->visual_data();
++    const std::u16string resolved_title =
++        title.empty() ? base::UTF8ToUTF16("Agent " + base::NumberToString(id))
++                      : base::UTF8ToUTF16(title);
++    visual_data.SetTitle(resolved_title);
++    tsm->ChangeTabGroupVisuals(gid, std::move(visual_data),
++                               /*is_customized=*/true);
++  };
++
++  auto it = space_browsers_.find(space_id);
++  if (it != space_browsers_.end() && it->second && it->second->browser) {
++    SpaceBrowserState* state = it->second.get();
++    if (!group_title.empty()) {
++      state->task_label = group_title;
++    }
++    BrowserWindowInterface* browser = state->browser.get();
++    const bool activate_tab = ShouldActivateNewTabInBrowser(browser, space_id);
++    TabStripModel* tsm = browser->GetTabStripModel();
++    if (tsm && state->tab_group_id && tsm->group_model() &&
++        tsm->group_model()->ContainsTabGroup(*state->tab_group_id)) {
++      return chrome::AddAndReturnTabAt(
++          browser, url, /*index=*/-1, activate_tab, state->tab_group_id,
++          /*pinned=*/false, NavigateParams::WindowAction::kShowWindowInactive);
++    }
++    content::WebContents* wc = chrome::AddAndReturnTabAt(
++        browser, url, /*index=*/-1, activate_tab,
++        /*group=*/std::nullopt, /*pinned=*/false,
++        NavigateParams::WindowAction::kShowWindowInactive);
++    if (wc && tsm && tsm->SupportsTabGroups()) {
++      const int index = tsm->GetIndexOfWebContents(wc);
++      if (index != TabStripModel::kNoTab) {
++        tab_groups::TabGroupId gid = tsm->AddToNewGroup({index});
++        if (!gid.is_empty()) {
++          state->tab_group_id = gid;
++          apply_group_visuals(tsm, gid, space_id, group_title);
++          AttachWebContents(space_id, wc);
++          NotifySpaceTabsChanged(space_id);
++        }
++      }
++    }
++    return wc;
++  }
++
++  BrowserWindowInterface* host_browser = nullptr;
++  auto host_it = group_host_browsers_.find(profile);
++  if (host_it != group_host_browsers_.end() && host_it->second &&
++      !host_it->second->IsDeleteScheduled()) {
++    host_browser = host_it->second.get();
++  }
++
++  bool created_host = false;
++  if (!host_browser) {
++    BrowserWindowCreateParams params(
++        profile,
++        /*from_user_gesture=*/background_task_mode_ ==
++            BackgroundTaskMode::kDisabled);
++    const size_t slot = next_window_stagger_slot_++;
++    params.initial_bounds =
++        gfx::Rect(40 + static_cast<int>(slot % 6) * 32,
++                  40 + static_cast<int>(slot % 6) * 28, 1280, 930);
++    params.omit_from_session_restore = true;
++    params.should_trigger_session_restore = false;
++    {
++      base::AutoReset<bool> creating_guard(&creating_agent_browser_, true);
++      host_browser = CreateBrowserWindow(std::move(params));
++    }
++    if (!host_browser) {
++      return nullptr;
++    }
++    group_host_browsers_[profile] = host_browser;
++    created_host = true;
++    if (background_task_mode_ == BackgroundTaskMode::kInactive) {
++      PushWindowToBackgroundIfEligible(host_browser, space_id);
++    }
++  }
++
++  const bool activate_tab =
++      created_host || ShouldActivateNewTabInBrowser(host_browser, space_id);
++  content::WebContents* wc = chrome::AddAndReturnTabAt(
++      host_browser, url, /*index=*/-1, activate_tab,
++      /*group=*/std::nullopt, /*pinned=*/false,
++      NavigateParams::WindowAction::kShowWindowInactive);
++  if (!wc) {
++    return nullptr;
++  }
++
++  TabStripModel* tsm = host_browser->GetTabStripModel();
++  std::optional<tab_groups::TabGroupId> group_id;
++  if (tsm && tsm->SupportsTabGroups()) {
++    const int index = tsm->GetIndexOfWebContents(wc);
++    if (index != TabStripModel::kNoTab) {
++      tab_groups::TabGroupId gid = tsm->AddToNewGroup({index});
++      if (!gid.is_empty()) {
++        group_id = gid;
++        apply_group_visuals(tsm, gid, space_id, group_title);
++      }
++    }
++  }
++
++  auto state = std::make_unique<SpaceBrowserState>(
++      this, space_id, host_browser, /*is_agent_space=*/true, group_id);
++  state->background_managed =
++      (background_task_mode_ != BackgroundTaskMode::kDisabled);
++  state->task_label = group_title;
++  state->close_subscription = host_browser->RegisterBrowserDidClose(
++      base::BindRepeating(
++          [](base::WeakPtr<ChromeBrowserMainExtraPartsEgo> self,
++             int64_t id,
++             BrowserWindowInterface* /*bwi*/) {
++            if (self) {
++              self->OnSpaceWindowClosed(id);
++            }
++          },
++          weak_factory_.GetWeakPtr(), space_id));
++  space_browsers_[space_id] = std::move(state);
++  AttachWebContents(space_id, wc);
++  NotifySpaceTabsChanged(space_id);
++
++  if (created_host) {
++    if (background_task_mode_ == BackgroundTaskMode::kInactive) {
++      PushWindowToBackgroundIfEligible(host_browser, space_id);
++    }
++  }
++  return wc;
++}
++
++void ChromeBrowserMainExtraPartsEgo::CloseSpace(int64_t space_id) {
++  auto it = space_browsers_.find(space_id);
++  if (it == space_browsers_.end()) {
++    ego_native::EgoShellHost::OnSpaceBrowserClosed(space_id);
++    return;
++  }
++  SpaceBrowserState* state = it->second.get();
++  if (state) {
++    std::vector<BrowserWindowInterface*> popups;
++    popups.reserve(state->popup_browsers.size());
++    for (const auto& popup : state->popup_browsers) {
++      if (popup && popup->browser) {
++        popups.push_back(popup->browser.get());
++      }
++    }
++    for (BrowserWindowInterface* popup_browser : popups) {
++      if (popup_browser && popup_browser->GetWindow() &&
++          !popup_browser->IsDeleteScheduled()) {
++        popup_browser->GetWindow()->Close();
++      }
++    }
++  }
++  BrowserWindowInterface* browser = state ? state->browser.get() : nullptr;
++  if (state && state->tab_group_id && browser && browser->GetTabStripModel()) {
++    TabStripModel* tsm = browser->GetTabStripModel();
++    if (tsm->group_model() &&
++        tsm->group_model()->ContainsTabGroup(*state->tab_group_id)) {
++      tsm->CloseAllTabsInGroup(*state->tab_group_id);
++      return;
++    }
++  } else if (browser && browser->GetWindow()) {
++    // Keep `space_browsers_[space_id]` intact until `RegisterBrowserDidClose`
++    // fires `OnBrowserClosed(space_id)` so a canceled `beforeunload` dialog
++    // preserves the TaskSpace window mapping.
++    browser->GetWindow()->Close();
++    return;
++  }
++  OnSpaceWindowClosed(space_id);
++}
++
++std::optional<bool> ChromeBrowserMainExtraPartsEgo::SelectBackgroundTab(
++    int64_t space_id,
++    content::WebContents* wc) {
++  auto it = space_browsers_.find(space_id);
++  if (it == space_browsers_.end() || !it->second ||
++      !it->second->is_agent_space || !it->second->background_managed) {
++    return std::nullopt;
++  }
++  auto* state = it->second.get();
++  if (!state->agent_controlled || state->surfaced_for_user || !wc ||
++      wc->IsBeingDestroyed()) {
++    return false;
++  }
++  auto select = [&](BrowserWindowInterface* browser,
++                    bool check_group) -> std::optional<bool> {
++    if (!browser || browser->IsDeleteScheduled()) {
++      return std::nullopt;
++    }
++    auto* strip = browser->GetTabStripModel();
++    const int index = strip ? strip->GetIndexOfWebContents(wc)
++                            : TabStripModel::kNoTab;
++    if (index == TabStripModel::kNoTab) {
++      return std::nullopt;
++    }
++    if (check_group && state->tab_group_id &&
++        strip->GetTabGroupForTab(index) != state->tab_group_id) {
++      return false;
++    }
++    if (strip->active_index() != index) {
++      if (!ShouldActivateNewTabInBrowser(browser, space_id)) {
++        return false;
++      }
++      strip->ActivateTabAt(index);
++    }
++    return true;
++  };
++  if (const auto ok = select(state->browser.get(), true)) {
++    return ok;
++  }
++  for (const auto& popup : state->popup_browsers) {
++    if (popup) {
++      if (const auto ok = select(popup->browser.get(), false)) {
++        return ok;
++      }
++    }
++  }
++  return false;
++}
++
++void ChromeBrowserMainExtraPartsEgo::SetSpaceVisibility(int64_t space_id,
++                                                        bool visible,
++                                                        bool handoff) {
++  auto it = space_browsers_.find(space_id);
++  if (it == space_browsers_.end() || !it->second) {
++    return;
++  }
++  SpaceBrowserState* state = it->second.get();
++  state->agent_controlled = visible;
++
++#if defined(USE_AURA)
++  if (visible) {
++    if (!state->force_visible && state->browser && state->browser->GetWindow()) {
++      if (auto* native_window = state->browser->GetWindow()->GetNativeWindow()) {
++        state->force_visible =
++            std::make_unique<aura::WindowOcclusionTracker::ScopedForceVisible>(
++                native_window);
++      }
++    }
++  } else {
++    state->force_visible.reset();
++  }
++#endif
++
++  if (visible) {
++    state->surfaced_for_user = false;
++    ClearSpaceAttentionFlash(space_id);
++  } else {
++    state->task_state_text.clear();
++    ClearHighlightMouse(space_id);
++    if (handoff && !state->surfaced_for_user && state->is_agent_space &&
++        state->background_managed) {
++      SurfaceSpaceForUser(space_id, /*flash_frame=*/true);
++    }
++  }
++
++  for (content::WebContents* wc : ListSpaceWebContents(space_id)) {
++    UpdateControlInfoBar(wc, space_id, visible);
++  }
++}
++
++void ChromeBrowserMainExtraPartsEgo::SetAgentTaskState(int64_t space_id,
++                                                        const std::string& text) {
++  auto it = space_browsers_.find(space_id);
++  if (it == space_browsers_.end() || !it->second) {
++    return;
++  }
++  it->second->task_state_text = text;
++  if (!it->second->agent_controlled) {
++    return;
++  }
++  for (content::WebContents* wc : ListSpaceWebContents(space_id)) {
++    UpdateControlInfoBar(wc, space_id, true);
++  }
++}
++
++void ChromeBrowserMainExtraPartsEgo::HighlightMouse(int64_t space_id,
++                                                    double x,
++                                                    double y) {
++#if defined(TOOLKIT_VIEWS)
++  auto it = space_browsers_.find(space_id);
++  if (it == space_browsers_.end() || !it->second ||
++      !it->second->agent_controlled || !std::isfinite(x) ||
++      !std::isfinite(y)) {
++    return;
++  }
++  SpaceBrowserState* state = it->second.get();
++  content::WebContents* wc = GetActiveWebContents(space_id);
++  if (!wc || wc->IsBeingDestroyed()) {
++    return;
++  }
++  if (state->browser && state->browser->GetTabStripModel() &&
++      state->browser->GetTabStripModel()->GetActiveWebContents() != wc) {
++    return;
++  }
++  const gfx::Rect container_bounds = wc->GetContainerBounds();
++  if (container_bounds.IsEmpty()) {
++    return;
++  }
++  gfx::NativeWindow top_window = wc->GetTopLevelNativeWindow();
++  views::Widget* parent_widget =
++      top_window ? views::Widget::GetWidgetForNativeWindow(top_window)
++                 : nullptr;
++  if (!parent_widget) {
++    return;
++  }
++
++  ClearHighlightMouse(space_id);
++
++  constexpr int kDiameter = 36;
++  constexpr int kStrokeWidth = 3;
++  const gfx::Point center(container_bounds.x() + base::ClampRound(x),
++                          container_bounds.y() + base::ClampRound(y));
++
++  views::Widget::InitParams params(
++      views::Widget::InitParams::CLIENT_OWNS_WIDGET,
++      views::Widget::InitParams::TYPE_POPUP);
++  params.name = "EgoMouseHighlight";
++  params.parent = parent_widget->GetNativeView();
++  params.opacity = views::Widget::InitParams::WindowOpacity::kTranslucent;
++  params.shadow_type = views::Widget::InitParams::ShadowType::kNone;
++  params.activatable = views::Widget::InitParams::Activatable::kNo;
++  params.accept_events = false;
++  params.bounds =
++      gfx::Rect(center - gfx::Vector2d(kDiameter / 2, kDiameter / 2),
++                gfx::Size(kDiameter, kDiameter));
++
++  auto widget = std::make_unique<views::Widget>(std::move(params));
++  auto ring = std::make_unique<views::View>();
++  ring->SetCanProcessEventsWithinSubtree(false);
++  ring->SetBorder(views::CreateRoundedRectBorder(
++      kStrokeWidth, kDiameter / 2.0f, SkColorSetARGB(230, 26, 115, 232)));
++  widget->SetContentsView(std::move(ring));
++  widget->SetVisibilityChangedAnimationsEnabled(false);
++  widget->ShowInactive();
++
++  state->highlight_widget = std::move(widget);
++  state->highlight_timer.Start(
++      FROM_HERE, base::Milliseconds(700),
++      base::BindOnce(&ChromeBrowserMainExtraPartsEgo::ClearHighlightMouse,
++                     weak_factory_.GetWeakPtr(), space_id));
++#endif
++}
++
++void ChromeBrowserMainExtraPartsEgo::ClearHighlightMouse(int64_t space_id) {
++#if defined(TOOLKIT_VIEWS)
++  auto it = space_browsers_.find(space_id);
++  if (it == space_browsers_.end() || !it->second) {
++    return;
++  }
++  it->second->highlight_timer.Stop();
++  it->second->highlight_widget.reset();
++#endif
++}
++
++void ChromeBrowserMainExtraPartsEgo::RequestClaimApproval(
++    int64_t space_id,
++    const std::string& client_label,
++    base::OnceCallback<void(bool approved)> done) {
++  content::WebContents* wc = GetActiveWebContents(space_id);
++  if (!wc || wc->IsBeingDestroyed()) {
++    std::move(done).Run(false);
++    return;
++  }
++  auto* manager = infobars::ContentInfoBarManager::FromWebContents(wc);
++  if (!manager) {
++    infobars::ContentInfoBarManager::CreateForWebContents(wc);
++    manager = infobars::ContentInfoBarManager::FromWebContents(wc);
++  }
++  if (!manager) {
++    std::move(done).Run(false);
++    return;
++  }
++
++  for (size_t i = manager->infobars().size(); i > 0;
++       i = std::min(i - 1, manager->infobars().size())) {
++    infobars::InfoBar* bar = manager->infobars()[i - 1];
++    if (bar && bar->delegate() &&
++        claim_infobar_delegates_.contains(bar->delegate())) {
++      manager->RemoveInfoBar(bar);
++    }
++  }
++
++  SurfaceSpaceForUser(space_id, /*flash_frame=*/true);
++
++  auto delegate = std::make_unique<EgoClaimApprovalInfoBarDelegate>(
++      weak_factory_.GetWeakPtr(), space_id, client_label, std::move(done));
++  claim_infobar_delegates_.insert(delegate.get());
++  manager->AddInfoBar(CreateConfirmInfoBar(
++      ConfirmInfoBarCreationAllowlist::GetPassKeyForMigration(),
++      std::move(delegate)));
++}
++
++bool ChromeBrowserMainExtraPartsEgo::IsSpaceAgentControlled(
++    int64_t space_id) const {
++  auto it = space_browsers_.find(space_id);
++  return it != space_browsers_.end() && it->second &&
++         it->second->agent_controlled;
++}
++
++std::vector<content::WebContents*>
++ChromeBrowserMainExtraPartsEgo::ListSpaceWebContents(int64_t space_id) {
++  std::vector<content::WebContents*> result;
++  auto it = space_browsers_.find(space_id);
++  if (it == space_browsers_.end() || !it->second || !it->second->browser) {
++    return result;
++  }
++  SpaceBrowserState* state = it->second.get();
++  TabStripModel* tsm = state->browser->GetTabStripModel();
++  if (tsm) {
++    const int count = tsm->count();
++    result.reserve(static_cast<size_t>(count));
++    for (int i = 0; i < count; ++i) {
++      if (state->tab_group_id &&
++          tsm->GetTabGroupForTab(i) != *state->tab_group_id) {
++        continue;
++      }
++      if (content::WebContents* wc = tsm->GetWebContentsAt(i)) {
++        result.push_back(wc);
++      }
++    }
++  }
++  for (const auto& popup : state->popup_browsers) {
++    if (!popup || !popup->browser || !popup->browser->GetTabStripModel()) {
++      continue;
++    }
++    TabStripModel* popup_tsm = popup->browser->GetTabStripModel();
++    for (int i = 0; i < popup_tsm->count(); ++i) {
++      if (content::WebContents* wc = popup_tsm->GetWebContentsAt(i)) {
++        result.push_back(wc);
++      }
++    }
++  }
++  return result;
++}
++
++content::WebContents* ChromeBrowserMainExtraPartsEgo::GetActiveWebContents(
++    int64_t space_id) {
++  auto it = space_browsers_.find(space_id);
++  if (it == space_browsers_.end() || !it->second || !it->second->browser) {
++    return nullptr;
++  }
++  SpaceBrowserState* state = it->second.get();
++  TabStripModel* tsm = state->browser->GetTabStripModel();
++  if (tsm) {
++    if (!state->tab_group_id) {
++      return tsm->GetActiveWebContents();
++    }
++    const int active_index = tsm->active_index();
++    if (active_index != TabStripModel::kNoTab &&
++        tsm->GetTabGroupForTab(active_index) == *state->tab_group_id) {
++      return tsm->GetWebContentsAt(active_index);
++    }
++    for (int i = 0; i < tsm->count(); ++i) {
++      if (tsm->GetTabGroupForTab(i) == *state->tab_group_id) {
++        if (content::WebContents* wc = tsm->GetWebContentsAt(i)) {
++          return wc;
++        }
++      }
++    }
++  }
++  for (const auto& popup : state->popup_browsers) {
++    if (popup && popup->browser && popup->browser->GetTabStripModel()) {
++      if (content::WebContents* wc =
++              popup->browser->GetTabStripModel()->GetActiveWebContents()) {
++        return wc;
++      }
++    }
++  }
++  return nullptr;
++}
++
++void ChromeBrowserMainExtraPartsEgo::AttachWebContents(
++    int64_t space_id,
++    content::WebContents* wc) {
++  if (!wc) {
++    return;
++  }
++  auto it = space_browsers_.find(space_id);
++  if (it != space_browsers_.end() && it->second) {
++    it->second->owned_web_contents.insert(wc);
++  }
++  EgoPermissionObserver::EnsureAttached(wc, space_id);
++  EgoModalObserver::EnsureAttached(
++      wc, space_id,
++      base::BindRepeating(
++          [](base::WeakPtr<ChromeBrowserMainExtraPartsEgo> self, int64_t id) {
++            return self ? self->IsSpaceAgentControlled(id) : false;
++          },
++          weak_factory_.GetWeakPtr()));
++  if (it != space_browsers_.end() && it->second &&
++      it->second->agent_controlled) {
++    UpdateControlInfoBar(wc, space_id, true);
++  }
++}
++
++void ChromeBrowserMainExtraPartsEgo::DetachWebContents(
++    int64_t space_id,
++    content::WebContents* wc) {
++  if (!wc) {
++    return;
++  }
++  auto it = space_browsers_.find(space_id);
++  if (it != space_browsers_.end() && it->second) {
++    it->second->owned_web_contents.erase(wc);
++  }
++  EgoPermissionObserver::Detach(wc);
++  EgoModalObserver::Detach(wc);
++  UpdateControlInfoBar(wc, space_id, false);
++}
++
++void ChromeBrowserMainExtraPartsEgo::NotifySpaceTabsChanged(int64_t space_id) {
++  if (space_browsers_.find(space_id) == space_browsers_.end()) {
++    return;
++  }
++  ego_native::EgoShellHost::UpdateSpaceTabsMetadata(
++      space_id, ListSpaceWebContents(space_id));
++}
++
++void ChromeBrowserMainExtraPartsEgo::RegisterUserBrowserIfNeeded(
++    BrowserWindowInterface* browser) {
++  if (!browser || browser->IsDeleteScheduled() || creating_agent_browser_) {
++    return;
++  }
++  for (const auto& [existing_id, state] : space_browsers_) {
++    if (!state) {
++      continue;
++    }
++    if (state->browser == browser) {
++      return;
++    }
++    for (const auto& popup : state->popup_browsers) {
++      if (popup && popup->browser == browser) {
++        return;
++      }
++    }
++  }
++
++  if (browser->GetType() == BrowserWindowInterface::TYPE_POPUP) {
++    TabStripModel* tsm = browser->GetTabStripModel();
++    if (tsm && tsm->count() > 0) {
++      for (int i = 0; i < tsm->count(); ++i) {
++        if (content::WebContents* wc = tsm->GetWebContentsAt(i)) {
++          const int64_t space_id = FindAgentSpaceForOpener(wc);
++          if (space_id > 0) {
++            AttachPopupBrowserToSpace(space_id, browser);
++            return;
++          }
++        }
++      }
++      return;
++    }
++    for (const auto& pending : pending_popup_observers_) {
++      if (pending && pending->browser() == browser) {
++        return;
++      }
++    }
++    pending_popup_observers_.push_back(
++        std::make_unique<PendingPopupObserver>(this, browser));
++    return;
++  }
++
++  if (browser->GetType() != BrowserWindowInterface::TYPE_NORMAL) {
++    return;
++  }
++  Profile* profile = browser->GetProfile();
++  if (!profile || !profile->IsRegularProfile()) {
++    return;
++  }
++  ObserveProfileIfNeeded(profile);
++  std::string profile_id = profile->GetBaseName().AsUTF8Unsafe();
++  if (profile_id.empty()) {
++    profile_id = "Default";
++  }
++  std::string profile_name = profile_id;
++  if (g_browser_process && g_browser_process->profile_manager()) {
++    if (ProfileAttributesEntry* entry =
++            g_browser_process->profile_manager()
++                ->GetProfileAttributesStorage()
++                .GetProfileAttributesWithPath(profile->GetPath())) {
++      const std::string display = base::UTF16ToUTF8(entry->GetName());
++      if (!display.empty()) {
++        profile_name = display;
++      }
++    }
++  }
++
++  std::vector<content::WebContents*> initial_tabs;
++  if (TabStripModel* tsm = browser->GetTabStripModel()) {
++    const int count = tsm->count();
++    initial_tabs.reserve(static_cast<size_t>(count));
++    for (int i = 0; i < count; ++i) {
++      if (content::WebContents* wc = tsm->GetWebContentsAt(i)) {
++        initial_tabs.push_back(wc);
++      }
++    }
++  }
++
++  const int64_t space_id = ego_native::EgoShellHost::RegisterUserWindow(
++      profile, profile_id, profile_name, initial_tabs);
++  if (space_id <= 0) {
++    return;
++  }
++
++  auto state = std::make_unique<SpaceBrowserState>(this, space_id, browser,
++                                                   /*is_agent_space=*/false);
++  state->close_subscription = browser->RegisterBrowserDidClose(
++      base::BindRepeating(
++          [](base::WeakPtr<ChromeBrowserMainExtraPartsEgo> self,
++             int64_t id,
++             BrowserWindowInterface* /*bwi*/) {
++            if (self) {
++              self->OnSpaceWindowClosed(id);
++            }
++          },
++          weak_factory_.GetWeakPtr(), space_id));
++  space_browsers_[space_id] = std::move(state);
++
++  for (content::WebContents* wc : initial_tabs) {
++    AttachWebContents(space_id, wc);
++  }
++}
++
++void ChromeBrowserMainExtraPartsEgo::ObserveProfileIfNeeded(Profile* profile) {
++  if (profile && !profile_observations_.IsObservingSource(profile)) {
++    profile_observations_.AddObservation(profile);
++  }
++}
++
++void ChromeBrowserMainExtraPartsEgo::TryDisposePendingEphemeralProfile(
++    Profile* profile) {
++  if (!profile || !pending_ephemeral_disposals_.contains(profile)) {
++    return;
++  }
++  bool still_has_browser = false;
++  if (auto* collection = GlobalBrowserCollection::GetInstance()) {
++    collection->ForEach(
++        [profile, &still_has_browser](BrowserWindowInterface* bwi) {
++          if (bwi && bwi->GetProfile() == profile) {
++            still_has_browser = true;
++            return false;
++          }
++          return true;
++        },
++        BrowserCollection::Order::kCreation);
++  }
++  if (still_has_browser) {
++    return;
++  }
++  pending_ephemeral_disposals_.erase(profile);
++  if (profile_observations_.IsObservingSource(profile)) {
++    profile_observations_.RemoveObservation(profile);
++  }
++  if (shutting_down_) {
++    return;
++  }
++  if (base::SingleThreadTaskRunner::HasCurrentDefault()) {
++    base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
++        FROM_HERE,
++        base::BindOnce(
++            [](base::WeakPtr<Profile> weak_profile) {
++              if (Profile* p = weak_profile.get()) {
++                ProfileDestroyer::DestroyOTRProfileWhenAppropriate(p);
++              }
++            },
++            profile->GetWeakPtr()));
++  } else {
++    ProfileDestroyer::DestroyOTRProfileWhenAppropriate(profile);
++  }
++}
++
++int64_t ChromeBrowserMainExtraPartsEgo::FindAgentSpaceForOpener(
++    content::WebContents* popup_wc) const {
++  if (!popup_wc) {
++    return 0;
++  }
++  content::WebContents* opener =
++      popup_wc->GetOpener()
++          ? content::WebContents::FromRenderFrameHost(popup_wc->GetOpener())
++          : nullptr;
++  content::WebContents* original_opener =
++      popup_wc->GetFirstWebContentsInLiveOriginalOpenerChain();
++  if (!opener && !original_opener) {
++    return 0;
++  }
++  for (const auto& [space_id, state] : space_browsers_) {
++    if (!state || (!state->is_agent_space && !state->agent_controlled)) {
++      continue;
++    }
++    if ((opener && state->owned_web_contents.contains(opener)) ||
++        (original_opener &&
++         state->owned_web_contents.contains(original_opener))) {
++      return space_id;
++    }
++    if (state->browser && state->browser->GetTabStripModel()) {
++      TabStripModel* tsm = state->browser->GetTabStripModel();
++      for (int i = 0; i < tsm->count(); ++i) {
++        if (state->tab_group_id &&
++            tsm->GetTabGroupForTab(i) != *state->tab_group_id) {
++          continue;
++        }
++        content::WebContents* wc = tsm->GetWebContentsAt(i);
++        if (wc && (wc == opener || wc == original_opener)) {
++          return space_id;
++        }
++      }
++    }
++  }
++  return 0;
++}
++
++void ChromeBrowserMainExtraPartsEgo::AttachPopupBrowserToSpace(
++    int64_t space_id,
++    BrowserWindowInterface* popup_browser) {
++  if (!popup_browser || popup_browser->IsDeleteScheduled()) {
++    return;
++  }
++  auto it = space_browsers_.find(space_id);
++  if (it == space_browsers_.end() || !it->second) {
++    return;
++  }
++  SpaceBrowserState* state = it->second.get();
++  for (const auto& existing : state->popup_browsers) {
++    if (existing && existing->browser == popup_browser) {
++      return;
++    }
++  }
++  state->popup_browsers.push_back(
++      std::make_unique<PopupBrowserState>(this, space_id, popup_browser));
++  if (TabStripModel* tsm = popup_browser->GetTabStripModel()) {
++    for (int i = 0; i < tsm->count(); ++i) {
++      if (content::WebContents* wc = tsm->GetWebContentsAt(i)) {
++        AttachWebContents(space_id, wc);
++      }
++    }
++  }
++  if (background_task_mode_ != BackgroundTaskMode::kDisabled &&
++      state->is_agent_space && state->agent_controlled &&
++      !state->surfaced_for_user &&
++      !HasUserControlledOrSurfacedSpaceInBrowser(state->browser, space_id)) {
++    ApplyBackgroundWindowPlacement(popup_browser,
++                                   /*deactivate_if_active=*/true);
++  }
++  NotifySpaceTabsChanged(space_id);
++}
++
++void ChromeBrowserMainExtraPartsEgo::OnPopupBrowserClosed(
++    int64_t space_id,
++    BrowserWindowInterface* popup_browser) {
++  auto it = space_browsers_.find(space_id);
++  if (it == space_browsers_.end() || !it->second) {
++    return;
++  }
++  SpaceBrowserState* state = it->second.get();
++  if (popup_browser && popup_browser->GetTabStripModel()) {
++    TabStripModel* tsm = popup_browser->GetTabStripModel();
++    for (int i = 0; i < tsm->count(); ++i) {
++      if (content::WebContents* wc = tsm->GetWebContentsAt(i)) {
++        DetachWebContents(space_id, wc);
++      }
++    }
++  }
++  std::erase_if(state->popup_browsers,
++                [popup_browser](const std::unique_ptr<PopupBrowserState>& p) {
++                  return !p || p->browser == popup_browser;
++                });
++  NotifySpaceTabsChanged(space_id);
++}
++
++void ChromeBrowserMainExtraPartsEgo::RemovePendingPopupObserver(
++    BrowserWindowInterface* browser) {
++  std::erase_if(pending_popup_observers_,
++                [browser](const std::unique_ptr<PendingPopupObserver>& obs) {
++                  return !obs || obs->browser() == browser;
++                });
++}
++
++std::string ChromeBrowserMainExtraPartsEgo::GetSpaceTaskStateText(
++    int64_t space_id) const {
++  auto it = space_browsers_.find(space_id);
++  if (it == space_browsers_.end() || !it->second) {
++    return std::string();
++  }
++  return it->second->task_state_text;
++}
++
++std::string ChromeBrowserMainExtraPartsEgo::GetSpaceTaskLabel(
++    int64_t space_id) const {
++  auto it = space_browsers_.find(space_id);
++  if (it == space_browsers_.end() || !it->second) {
++    return std::string();
++  }
++  return it->second->task_label;
++}
++
++void ChromeBrowserMainExtraPartsEgo::ApplyBackgroundWindowPlacement(
++    BrowserWindowInterface* browser,
++    bool deactivate_if_active) {
++  if (!browser || !browser->GetWindow() ||
++      background_task_mode_ == BackgroundTaskMode::kDisabled) {
++    return;
++  }
++  ui::BaseWindow* window = browser->GetWindow();
++  if (deactivate_if_active && window->IsActive()) {
++    window->Deactivate();
++  }
++  if (!window->IsVisible()) {
++    window->ShowInactive();
++  }
++  PushWindowToBackgroundIfEligible(browser, /*exclude_space_id=*/0);
++}
++
++void ChromeBrowserMainExtraPartsEgo::PushWindowToBackgroundIfEligible(
++    BrowserWindowInterface* browser,
++    int64_t exclude_space_id) {
++  if (!browser || !browser->GetWindow() ||
++      background_task_mode_ != BackgroundTaskMode::kInactive) {
++    return;
++  }
++  if (browser->GetWindow()->IsActive()) {
++    return;
++  }
++  if (HasUserControlledOrSurfacedSpaceInBrowser(browser, exclude_space_id)) {
++    return;
++  }
++#if BUILDFLAG(IS_WIN)
++  if (HWND hwnd = GetWindowHwnd(browser)) {
++    ::SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0,
++                   SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE |
++                       SWP_NOOWNERZORDER);
++  }
++#endif
++}
++
++void ChromeBrowserMainExtraPartsEgo::SurfaceSpaceForUser(int64_t space_id,
++                                                         bool flash_frame) {
++  auto it = space_browsers_.find(space_id);
++  if (it == space_browsers_.end() || !it->second) {
++    return;
++  }
++  SpaceBrowserState* state = it->second.get();
++
++  // Never hide, reorder, or alter bounds of a pre-existing user window.
++  if (!state->is_agent_space) {
++    if (flash_frame && state->browser && state->browser->GetWindow() &&
++        !state->browser->GetWindow()->IsActive()) {
++      state->browser->GetWindow()->FlashFrame(true);
++      state->attention_flashed = true;
++    }
++    return;
++  }
++
++  state->surfaced_for_user = true;
++  auto surface_browser = [flash_frame, state](BrowserWindowInterface* b) {
++    if (!b || !b->GetWindow() || b->IsDeleteScheduled()) {
++      return;
++    }
++    ui::BaseWindow* window = b->GetWindow();
++    if (window->IsMinimized()) {
++      RestoreWindowInactive(b);
++    } else if (!window->IsVisible()) {
++      window->ShowInactive();
++    }
++    if (flash_frame && !window->IsActive()) {
++      window->FlashFrame(true);
++      state->attention_flashed = true;
++    }
++  };
++  surface_browser(state->browser.get());
++  for (const auto& popup : state->popup_browsers) {
++    if (popup && popup->browser) {
++      surface_browser(popup->browser.get());
++    }
++  }
++}
++
++void ChromeBrowserMainExtraPartsEgo::ClearSpaceAttentionFlash(
++    int64_t space_id) {
++  auto it = space_browsers_.find(space_id);
++  if (it == space_browsers_.end() || !it->second ||
++      !it->second->attention_flashed) {
++    return;
++  }
++  SpaceBrowserState* state = it->second.get();
++  state->attention_flashed = false;
++  if (state->browser && state->browser->GetWindow() &&
++      !state->browser->IsDeleteScheduled()) {
++    state->browser->GetWindow()->FlashFrame(false);
++  }
++  for (const auto& popup : state->popup_browsers) {
++    if (popup && popup->browser && popup->browser->GetWindow() &&
++        !popup->browser->IsDeleteScheduled()) {
++      popup->browser->GetWindow()->FlashFrame(false);
++    }
++  }
++}
++
++bool ChromeBrowserMainExtraPartsEgo::ShouldActivateNewTabInBrowser(
++    BrowserWindowInterface* browser,
++    int64_t space_id) const {
++  if (!browser || !browser->GetWindow()) {
++    return true;
++  }
++  if (!browser->GetWindow()->IsActive()) {
++    return true;
++  }
++  return !HasUserControlledOrSurfacedSpaceInBrowser(browser, space_id);
++}
++
++bool ChromeBrowserMainExtraPartsEgo::HasUserControlledOrSurfacedSpaceInBrowser(
++    BrowserWindowInterface* browser,
++    int64_t exclude_space_id) const {
++  if (!browser) {
++    return false;
++  }
++  for (const auto& [id, state] : space_browsers_) {
++    if (!state || id == exclude_space_id || state->browser != browser) {
++      continue;
++    }
++    if (!state->is_agent_space || !state->agent_controlled ||
++        state->surfaced_for_user) {
++      return true;
++    }
++  }
++  return false;
++}
++
++void ChromeBrowserMainExtraPartsEgo::UpdateControlInfoBar(
++    content::WebContents* wc,
++    int64_t space_id,
++    bool show) {
++  if (!wc || wc->IsBeingDestroyed()) {
++    return;
++  }
++  auto* manager = infobars::ContentInfoBarManager::FromWebContents(wc);
++  if (!manager) {
++    if (!show) {
++      return;
++    }
++    infobars::ContentInfoBarManager::CreateForWebContents(wc);
++    manager = infobars::ContentInfoBarManager::FromWebContents(wc);
++    if (!manager) {
++      return;
++    }
++  }
++
++  infobars::InfoBar* existing = nullptr;
++  for (infobars::InfoBar* bar : manager->infobars()) {
++    if (bar && bar->delegate() &&
++        owned_infobar_delegates_.contains(bar->delegate())) {
++      existing = bar;
++      break;
++    }
++  }
++
++  if (show) {
++    const std::u16string desired_message = BuildControlInfoBarMessage(
++        space_id, GetSpaceTaskLabel(space_id), GetSpaceTaskStateText(space_id));
++    if (existing) {
++      auto* ego_delegate =
++          static_cast<EgoControlInfoBarDelegate*>(existing->delegate());
++      if (existing->delegate() == accepting_delegate_ ||
++          (ego_delegate->space_id() == space_id &&
++           ego_delegate->GetMessageText() == desired_message)) {
++        return;
++      }
++      auto delegate = std::make_unique<EgoControlInfoBarDelegate>(
++          weak_factory_.GetWeakPtr(), space_id, desired_message);
++      owned_infobar_delegates_.insert(delegate.get());
++      manager->ReplaceInfoBar(
++          existing,
++          CreateConfirmInfoBar(
++              ConfirmInfoBarCreationAllowlist::GetPassKeyForMigration(),
++              std::move(delegate)));
++      return;
++    }
++    auto delegate = std::make_unique<EgoControlInfoBarDelegate>(
++        weak_factory_.GetWeakPtr(), space_id, desired_message);
++    owned_infobar_delegates_.insert(delegate.get());
++    manager->AddInfoBar(CreateConfirmInfoBar(
++        ConfirmInfoBarCreationAllowlist::GetPassKeyForMigration(),
++        std::move(delegate)));
++  } else if (existing) {
++    // When triggered synchronously from `Accept()` or `InfoBarDismissed()`,
++    // `ConfirmInfoBar::OkButtonPressed()` / `InfoBarView::CloseButtonPressed()`
++    // removes this InfoBar immediately afterwards via `RemoveSelf()`.
++    if (existing->delegate() == accepting_delegate_) {
++      return;
++    }
++    manager->RemoveInfoBar(existing);
++  }
++}
++
++void ChromeBrowserMainExtraPartsEgo::OnSpaceWindowClosed(int64_t space_id) {
++  ClearHighlightMouse(space_id);
++  auto it = space_browsers_.find(space_id);
++  if (it != space_browsers_.end() && it->second) {
++    std::vector<BrowserWindowInterface*> popups;
++    for (const auto& popup : it->second->popup_browsers) {
++      if (popup && popup->browser) {
++        popups.push_back(popup->browser.get());
++      }
++    }
++    for (BrowserWindowInterface* popup_browser : popups) {
++      if (popup_browser && popup_browser->GetWindow() &&
++          !popup_browser->IsDeleteScheduled()) {
++        popup_browser->GetWindow()->Close();
++      }
++    }
++    std::vector<content::WebContents*> owned(
++        it->second->owned_web_contents.begin(),
++        it->second->owned_web_contents.end());
++    for (content::WebContents* wc : owned) {
++      DetachWebContents(space_id, wc);
++    }
++    space_browsers_.erase(it);
++  }
++  ego_native::EgoShellHost::OnSpaceBrowserClosed(space_id);
++}
+diff --git a/chrome/browser/ego_chrome_extra_parts.h b/chrome/browser/ego_chrome_extra_parts.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..cd01f6a7bce2af287ab431517fc8561a0e27339b
+--- /dev/null
++++ b/chrome/browser/ego_chrome_extra_parts.h
+@@ -0,0 +1,172 @@
++// Copyright (c) my-ego contributors.
++// ChromeBrowserMainExtraParts adapter hosting Ego's native IPC + TaskSpace
++// bridge (`//ego_native:ego_shell_host`) inside full Chromium `chrome.exe`.
++
++#ifndef CHROME_BROWSER_EGO_CHROME_EXTRA_PARTS_H_
++#define CHROME_BROWSER_EGO_CHROME_EXTRA_PARTS_H_
++
++#include <cstdint>
++#include <map>
++#include <memory>
++#include <optional>
++#include <string>
++#include <vector>
++
++#include "base/callback_list.h"
++#include "base/containers/flat_set.h"
++#include "base/functional/callback_forward.h"
++#include "base/memory/raw_ptr.h"
++#include "base/memory/weak_ptr.h"
++#include "base/scoped_multi_source_observation.h"
++#include "base/scoped_observation.h"
++#include "build/build_config.h"
++#include "chrome/browser/chrome_browser_main_extra_parts.h"
++#include "chrome/browser/profiles/profile_observer.h"
++#include "chrome/browser/ui/browser_window/public/browser_collection_observer.h"
++
++class BrowserWindowInterface;
++class GlobalBrowserCollection;
++class GURL;
++class Profile;
++class ScopedKeepAlive;
++class ScopedProfileKeepAlive;
++
++namespace aura {
++class WindowOcclusionTracker;
++}  // namespace aura
++
++namespace content {
++class BrowserContext;
++class WebContents;
++}  // namespace content
++
++namespace base {
++class ListValue;
++}  // namespace base
++
++namespace infobars {
++class InfoBarDelegate;
++}  // namespace infobars
++
++class ChromeBrowserMainExtraPartsEgo : public ChromeBrowserMainExtraParts,
++                                       public ProfileObserver,
++                                       public BrowserCollectionObserver {
++ public:
++  // Command-line switches controlling background-only agent TaskSpace windows.
++  // `--ego-visible-tasks` has highest precedence and disables background mode.
++  static constexpr char kEgoBackgroundTasksSwitch[] = "ego-background-tasks";
++  static constexpr char kEgoVisibleTasksSwitch[] = "ego-visible-tasks";
++
++  ChromeBrowserMainExtraPartsEgo();
++  ChromeBrowserMainExtraPartsEgo(const ChromeBrowserMainExtraPartsEgo&) =
++      delete;
++  ChromeBrowserMainExtraPartsEgo& operator=(
++      const ChromeBrowserMainExtraPartsEgo&) = delete;
++  ~ChromeBrowserMainExtraPartsEgo() override;
++
++  // ChromeBrowserMainExtraParts:
++  void PostProfileInit(Profile* profile, bool is_initial_profile) override;
++  void PreMainMessageLoopRun() override;
++  void PostMainMessageLoopRun() override;
++
++  // ProfileObserver:
++  void OnProfileWillBeDestroyed(Profile* profile) override;
++
++  // BrowserCollectionObserver:
++  void OnBrowserCreated(BrowserWindowInterface* browser) override;
++  void OnBrowserClosed(BrowserWindowInterface* browser) override;
++
++ private:
++  enum class BackgroundTaskMode {
++    kDisabled,
++    kInactive,
++  };
++
++  class EgoClaimApprovalInfoBarDelegate;
++  class EgoControlInfoBarDelegate;
++  class PendingPopupObserver;
++  struct PopupBrowserState;
++  struct SpaceBrowserState;
++
++  base::ListValue ListProfiles();
++  content::BrowserContext* ResolveProfile(const std::string& profile_id);
++  content::BrowserContext* CreateEphemeralProfile(
++      content::BrowserContext* base_ctx);
++  void DestroyEphemeralProfile(content::BrowserContext* ephemeral_ctx);
++  bool OpenUserWindow(content::BrowserContext* ctx, const GURL& url);
++  content::WebContents* CreateSpaceTab(int64_t space_id,
++                                       content::BrowserContext* ctx,
++                                       const GURL& url,
++                                       const std::string& task_label);
++  content::WebContents* CreateSpaceTabInGroup(int64_t space_id,
++                                              content::BrowserContext* ctx,
++                                              const GURL& url,
++                                              const std::string& group_title);
++  void CloseSpace(int64_t space_id);
++  void SetSpaceVisibility(int64_t space_id, bool visible, bool handoff);
++  std::optional<bool> SelectBackgroundTab(int64_t space_id,
++                                          content::WebContents* wc);
++  void SetAgentTaskState(int64_t space_id, const std::string& text);
++  void HighlightMouse(int64_t space_id, double x, double y);
++  void ClearHighlightMouse(int64_t space_id);
++  void RequestClaimApproval(int64_t space_id,
++                            const std::string& client_label,
++                            base::OnceCallback<void(bool approved)> done);
++  bool IsSpaceAgentControlled(int64_t space_id) const;
++  std::vector<content::WebContents*> ListSpaceWebContents(int64_t space_id);
++  content::WebContents* GetActiveWebContents(int64_t space_id);
++  void AttachWebContents(int64_t space_id, content::WebContents* wc);
++  void DetachWebContents(int64_t space_id, content::WebContents* wc);
++  void NotifySpaceTabsChanged(int64_t space_id);
++  void RegisterUserBrowserIfNeeded(BrowserWindowInterface* browser);
++  void ObserveProfileIfNeeded(Profile* profile);
++  void TryDisposePendingEphemeralProfile(Profile* profile);
++  int64_t FindAgentSpaceForOpener(content::WebContents* popup_wc) const;
++  void AttachPopupBrowserToSpace(int64_t space_id,
++                                 BrowserWindowInterface* popup_browser);
++  void OnPopupBrowserClosed(int64_t space_id,
++                            BrowserWindowInterface* popup_browser);
++  void RemovePendingPopupObserver(BrowserWindowInterface* browser);
++  std::string GetSpaceTaskStateText(int64_t space_id) const;
++  std::string GetSpaceTaskLabel(int64_t space_id) const;
++  void UpdateControlInfoBar(content::WebContents* wc,
++                            int64_t space_id,
++                            bool show);
++  void ApplyBackgroundWindowPlacement(BrowserWindowInterface* browser,
++                                      bool deactivate_if_active);
++  void PushWindowToBackgroundIfEligible(BrowserWindowInterface* browser,
++                                        int64_t exclude_space_id);
++  void SurfaceSpaceForUser(int64_t space_id, bool flash_frame);
++  void ClearSpaceAttentionFlash(int64_t space_id);
++  bool ShouldActivateNewTabInBrowser(BrowserWindowInterface* browser,
++                                     int64_t space_id) const;
++  bool HasUserControlledOrSurfacedSpaceInBrowser(
++      BrowserWindowInterface* browser,
++      int64_t exclude_space_id) const;
++  void OnSpaceWindowClosed(int64_t space_id);
++
++  raw_ptr<Profile> initial_profile_ = nullptr;
++  base::ScopedMultiSourceObservation<Profile, ProfileObserver>
++      profile_observations_{this};
++  base::ScopedObservation<GlobalBrowserCollection, BrowserCollectionObserver>
++      browser_collection_observation_{this};
++  std::unique_ptr<ScopedProfileKeepAlive> initial_profile_keep_alive_;
++  std::unique_ptr<ScopedKeepAlive> keep_alive_;
++  std::map<int64_t, std::unique_ptr<SpaceBrowserState>> space_browsers_;
++  std::map<raw_ptr<Profile>, raw_ptr<BrowserWindowInterface>>
++      group_host_browsers_;
++  base::flat_set<raw_ptr<Profile>> pending_ephemeral_disposals_;
++  std::vector<std::unique_ptr<PendingPopupObserver>> pending_popup_observers_;
++  base::flat_set<raw_ptr<const infobars::InfoBarDelegate>>
++      owned_infobar_delegates_;
++  base::flat_set<raw_ptr<const infobars::InfoBarDelegate>>
++      claim_infobar_delegates_;
++  raw_ptr<const infobars::InfoBarDelegate> accepting_delegate_ = nullptr;
++  size_t next_window_stagger_slot_ = 0;
++  BackgroundTaskMode background_task_mode_ = BackgroundTaskMode::kDisabled;
++  bool creating_agent_browser_ = false;
++  bool shutting_down_ = false;
++  base::WeakPtrFactory<ChromeBrowserMainExtraPartsEgo> weak_factory_{this};
++};
++
++#endif  // CHROME_BROWSER_EGO_CHROME_EXTRA_PARTS_H_
+diff --git a/chrome/browser/infobars/confirm_infobar_creation_allowlist.h b/chrome/browser/infobars/confirm_infobar_creation_allowlist.h
+index 045ea12b40baef38e3c61ebf3af6dc5cfa9ed270..3e6286194d63ce1d52142cf029b9eb733fe5e7cf 100644
+--- a/chrome/browser/infobars/confirm_infobar_creation_allowlist.h
++++ b/chrome/browser/infobars/confirm_infobar_creation_allowlist.h
+@@ -73,6 +73,7 @@ class ConfirmInfoBarCreationAllowlist {
+ 
+   // Burndown List (Remaining Legacy Desktop Delegates):
+   friend class AutomationInfoBarDelegate;
++  friend class ChromeBrowserMainExtraPartsEgo;
+   friend class CollectedCookiesInfoBarDelegate;
+   friend class DefaultBrowserInfoBarDelegate;
+   friend class GoogleApiKeysInfoBarDelegate;
+diff --git a/chrome/browser/ui/profiles/profile_error_dialog.cc b/chrome/browser/ui/profiles/profile_error_dialog.cc
+index 3a64be42331a3f20358af7edf651ad9d05ebfea1..e1bd5b862d35b6cc8c733ec333e0778af1db71bb 100644
+--- a/chrome/browser/ui/profiles/profile_error_dialog.cc
++++ b/chrome/browser/ui/profiles/profile_error_dialog.cc
+@@ -8,6 +8,7 @@
+ #include "base/command_line.h"
+ #include "base/functional/bind.h"
+ #include "base/functional/callback.h"
++#include "base/logging.h"
+ #include "base/metrics/histogram_functions.h"
+ #include "base/notimplemented.h"
+ #include "build/branding_buildflags.h"
+@@ -55,6 +56,12 @@ void ShowProfileErrorDialog(ProfileErrorType type,
+           switches::kNoErrorDialogs)) {
+     return;
+   }
++  if (base::CommandLine::ForCurrentProcess()->HasSwitch("ego-pipe")) {
++    LOG(WARNING) << "Suppressing ProfileErrorDialog under --ego-pipe (type="
++                 << static_cast<int>(type) << ", diagnostics=" << diagnostics
++                 << ")";
++    return;
++  }
+ 
+ #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
+   if (g_is_showing_profile_error_dialog) {
